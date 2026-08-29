@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>국토 체력마라톤</title>
+<style>
+:root{
+  --sky:#E9F3FF; --sky2:#D6E9FF; --card:#FFFFFF;
+  --ink:#26384D; --ink2:#6B829B; --line:#C9DFF5;
+  --sun:#FFC542; --grass:#5FC48D; --coral:#FF7A6B; --grape:#9B8CFA;
+  --peach:#FFEAD9; --mint:#DFF6EC;
+  --font:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+  --pop:0 4px 0 var(--line);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sky);color:var(--ink);font-family:var(--font);font-size:20px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(var(--sky2) 1.5px,transparent 1.5px);background-size:22px 22px}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:inherit;text-decoration:none}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* ── 상단 ── */
+#bar{display:flex;align-items:center;gap:6px;padding:12px 20px;background:var(--card);
+  border-bottom:3px solid var(--line);position:sticky;top:0;z-index:50;flex-wrap:wrap}
+#bar .brand{font-weight:900;font-size:22px;margin-right:14px;letter-spacing:-.02em}
+#bar .brand em{font-style:normal;color:var(--coral)}
+#bar a.nav{padding:11px 22px;border-radius:999px;font-weight:800;font-size:20px;color:var(--ink2);
+  transition:.15s}
+#bar a.nav:hover{background:var(--sky);color:var(--ink)}
+#bar a.nav.on{background:var(--sun);color:#4A3400;box-shadow:0 3px 0 #E0A81F}
+#bar .sp{flex:1}
+#net{font-size:13px;font-weight:700;color:var(--coral)}
+
+main{padding:22px;max-width:1500px;margin:0 auto}
+.view{display:none}
+.view.on{display:block;animation:up .3s cubic-bezier(.2,1,.4,1)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ── 카드 공통 ── */
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:22px;
+  box-shadow:var(--pop);margin-bottom:16px}
+h1{font-size:clamp(26px,3.4vw,40px);font-weight:900;letter-spacing:-.02em}
+h1+.sub{color:var(--ink2);margin:6px 0 22px;font-size:19px;font-weight:600}
+h2{font-size:27px;font-weight:900;margin:26px 0 14px}
+.btn{background:var(--sun);color:#4A3400;font-weight:900;padding:14px 28px;border-radius:18px;font-size:20px;
+  box-shadow:0 4px 0 #E0A81F;transition:.1s}
+.btn:hover{filter:brightness(1.04)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #E0A81F}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+.btn.go{background:var(--grass);color:#0B3A26;box-shadow:0 4px 0 #43A473}
+.btn.go:active{box-shadow:0 1px 0 #43A473}
+.btn.danger{background:var(--coral);color:#5A1810;box-shadow:0 4px 0 #DB5B4C}
+.btn.danger:active{box-shadow:0 1px 0 #DB5B4C}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+input[type=text],input[type=number],input[type=date],input[type=password],select,textarea{
+  background:var(--sky);border:2px solid var(--line);padding:13px 16px;border-radius:14px;width:100%;
+  font-weight:700;font-size:20px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--grass);background:#fff}
+::placeholder{color:#A9BFD4;font-weight:600;opacity:1}
+label{display:block;font-size:16px;color:var(--ink2);font-weight:800;margin-bottom:7px}
+.field{margin-bottom:14px}
+.note{background:var(--peach);border:2px solid #FFD2AF;border-radius:16px;padding:14px 18px;
+  font-size:18px;font-weight:600;margin-bottom:16px;line-height:1.75}
+.pill{display:inline-flex;align-items:center;gap:5px;background:var(--sky);border:2px solid var(--line);
+  padding:8px 17px;border-radius:999px;font-size:17px;font-weight:800}
+.choice{display:flex;gap:8px;flex-wrap:wrap}
+.choice button{border:2px solid var(--line);background:var(--card);padding:12px 22px;
+  border-radius:16px;font-weight:800;font-size:20px;box-shadow:0 3px 0 var(--line)}
+.choice button.on{background:var(--grass);color:#0B3A26;border-color:#43A473;box-shadow:0 3px 0 #43A473}
+.empty{color:var(--ink2);text-align:center;padding:48px 0;font-size:21px;font-weight:700}
+
+/* ── 대시보드 ── */
+#dash{display:grid;gap:18px;align-items:start}
+.evtbanner{grid-column:1/-1;display:flex;align-items:center;gap:16px;background:var(--sun);
+  border:3px solid #E0A81F;border-radius:24px;padding:16px 24px;box-shadow:0 5px 0 #E0A81F;color:#4A3400}
+.evtbanner .em{font-size:42px;line-height:1}
+.evtbanner .t{font-size:clamp(20px,2.4vw,30px);font-weight:900}
+.evtbanner .d{font-weight:700;font-size:clamp(15px,1.6vw,21px);opacity:.85}
+.evtbanner .until{margin-left:auto;font-weight:900;font-size:14px;white-space:nowrap;
+  background:#fff;border-radius:999px;padding:6px 14px}
+
+.mapcard{background:#DCEFFB;border:3px solid #BBDDF2;border-radius:26px;padding:10px;
+  box-shadow:var(--pop);position:relative}
+.mapcard svg{display:block;width:100%;height:calc(100vh - 240px);min-height:440px}
+
+.stats{display:flex;flex-direction:column;gap:14px}
+.big{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:20px 24px;
+  box-shadow:var(--pop)}
+.big .lab{font-size:19px;color:var(--ink2);font-weight:800}
+.big .v{font-size:clamp(42px,5.4vw,78px);font-weight:900;line-height:1.05;letter-spacing:-.03em}
+.big .v small{font-size:.36em;color:var(--ink2);margin-left:5px}
+.big.today .v{color:var(--grass)}
+.prog{height:14px;background:var(--sky2);border-radius:99px;overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;border-radius:99px;background:var(--sun);
+  transition:width .9s cubic-bezier(.22,1,.36,1)}
+.subrow{display:flex;justify-content:space-between;font-size:17px;color:var(--ink2);
+  margin-top:9px;font-weight:800}
+
+/* 모둠 카드 */
+.units{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.unit{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:11px 15px;
+  box-shadow:0 3px 0 var(--line);display:block;transition:.15s}
+.unit:hover{transform:translateY(-2px)}
+.unit .top{display:flex;align-items:center;gap:10px}
+.unit .dot{width:15px;height:15px;border-radius:50%;flex:none;border:2px solid #fff;
+  box-shadow:0 0 0 2px currentColor}
+.unit .nm{font-weight:900;font-size:19px}
+.unit .km{margin-left:auto;font-weight:900;font-size:clamp(20px,1.9vw,26px)}
+.unit .where{font-size:15px;color:var(--ink2);font-weight:700;margin-top:5px}
+.unit .prog{height:8px;margin-top:6px}
+
+.cell{stroke:#fff;stroke-width:2;transition:fill .3s;cursor:pointer}
+.cell:hover{stroke:#26384D;stroke-width:3.5}
+.cell.on{stroke:#fff;stroke-width:2.5}
+.coast{fill:none;stroke:#7FA8BE;stroke-width:4.5;stroke-linejoin:round;opacity:.55;pointer-events:none}
+.regiontxt{font-family:var(--font);font-size:27px;font-weight:900;opacity:.75;
+  text-anchor:middle;letter-spacing:.06em;pointer-events:none;
+  paint-order:stroke;stroke:#fff;stroke-width:6;stroke-linejoin:round}
+.citytxt{font-family:var(--font);font-size:23px;font-weight:900;fill:#26384D;text-anchor:middle;
+  paint-order:stroke;stroke:#fff;stroke-width:7;stroke-linejoin:round;pointer-events:none}
+.citytxt.next{fill:#8C5A00}
+.trail{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;
+  opacity:.75;pointer-events:none}
+.trail.next{stroke-width:5;stroke-dasharray:3 12;opacity:.6}
+.deco{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.pin{stroke:#fff;stroke-width:4}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.bob{animation:bob 1.9s ease-in-out infinite;pointer-events:none}
+@keyframes float{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}
+.drift{animation:float 7s ease-in-out infinite}
+#tip{position:fixed;z-index:300;background:#26384D;color:#fff;padding:9px 18px;border-radius:14px;
+  font-weight:900;font-size:19px;pointer-events:none;opacity:0;transition:opacity .12s;
+  box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#tip.on{opacity:1}
+
+/* ── 배낭 ── */
+.bagtop{display:flex;align-items:center;gap:24px;background:var(--card);border:3px solid var(--line);
+  border-radius:26px;padding:22px 26px;box-shadow:var(--pop);margin-bottom:18px;flex-wrap:wrap}
+.bagtop .hero{width:150px;flex:none}
+.bagtop h2{margin:0;font-size:34px}
+.rank{display:inline-block;margin-top:6px;background:var(--grape);color:#fff;padding:5px 16px;
+  border-radius:999px;font-weight:900;font-size:19px;box-shadow:0 3px 0 #7C6BE0}
+.bagtop .cnt{margin-top:12px;color:var(--ink2);font-weight:800;font-size:20px}
+.bagtop .cnt b{color:var(--ink);font-size:36px}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{border:2px solid var(--line);background:var(--card);padding:11px 22px;border-radius:999px;
+  font-weight:800;font-size:18px;box-shadow:0 3px 0 var(--line)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 3px 0 #16222F}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
+.item{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:20px 8px 16px;
+  text-align:center;box-shadow:var(--pop);transition:.18s}
+.item.has{border-color:var(--sun);box-shadow:0 4px 0 #E0A81F}
+.item.has:nth-child(3n){transform:rotate(-1.6deg)}
+.item.has:nth-child(3n+1){transform:rotate(1.4deg)}
+.item.has:hover{transform:translateY(-4px) rotate(0)}
+.item svg{width:66px;height:66px;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+  stroke:#C2D5E6}
+.item.has svg{stroke:var(--coral)}
+.item .nm{font-size:18px;font-weight:900;margin-top:10px;line-height:1.35}
+.item .cy{font-size:15px;color:var(--ink2);margin-top:4px;font-weight:700}
+.item:not(.has) .nm{color:#B7C8D8}
+
+/* ── 표 ── */
+table{width:100%;border-collapse:collapse;font-size:19px;background:var(--card);
+  border-radius:20px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:2px solid var(--sky)}
+th{background:var(--sky2);color:var(--ink);font-size:17px;font-weight:900;position:sticky;top:0;z-index:2}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--sky)}
+.tag{font-size:15px;padding:4px 12px;border-radius:999px;background:var(--sky2);font-weight:800}
+.tag.ai{background:var(--mint)}
+.tag.edit{background:var(--peach)}
+
+.gridwrap{overflow:auto;max-height:64vh;border:3px solid var(--line);border-radius:20px;background:var(--card)}
+.gridwrap td{padding:0;border-right:2px solid var(--sky)}
+.gridwrap td.pad{padding:8px 12px}
+.gridwrap input[type=number]{width:100%;border:none;background:transparent;padding:11px 12px;
+  text-align:right;font-weight:800;font-size:20px;border-radius:0}
+.gridwrap input[type=number]:focus{outline:3px solid var(--grass);outline-offset:-3px;background:var(--mint)}
+.gridwrap input.over{background:var(--peach)}
+.gridwrap input:disabled{background:#F3F7FB}
+.gridwrap tr.absent{opacity:.42}
+.rec{color:var(--coral);font-size:15px;margin-left:4px}
+
+/* ── 길 정하기 ── */
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:8px}
+.cand{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px 10px 14px;
+  box-shadow:var(--pop);text-align:center;transition:.15s}
+.cand:hover:not(:disabled){transform:translateY(-4px);border-color:var(--grass)}
+.cand:disabled{opacity:.55;cursor:default}
+.cand.locked{opacity:.4}
+.cand.on{border-color:var(--grass);background:var(--mint);box-shadow:0 4px 0 #43A473}
+.cand svg{width:52px;height:52px;fill:none;stroke:var(--coral);stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.cand .cn{font-size:21px;font-weight:900;margin-top:8px}
+.cand .ck{font-size:17px;font-weight:800;color:var(--coral)}
+.cand .cr{font-size:14px;font-weight:700;color:var(--ink2);margin-top:2px}
+.mini{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--sky);
+  border:2px solid var(--line);font-weight:800;font-size:14px;color:var(--ink)}
+.mini:hover{border-color:var(--grass)}
+
+/* ── 학생 화면 ── */
+.mecard{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:22px;
+  box-shadow:var(--pop);margin-bottom:16px}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.act{background:var(--sky);border:3px solid var(--line);border-radius:20px;padding:14px 16px}
+.act.rec{border-color:var(--sun);background:#FFF9EA}
+.act .an{font-weight:900;font-size:19px}
+.act .au{font-size:14px;color:var(--ink2);font-weight:700}
+.act input{margin-top:8px;text-align:right;font-size:22px;font-weight:900}
+
+/* ── 학생 명단 ── */
+.slist{display:flex;flex-direction:column;gap:12px}
+.srow{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px 16px;
+  box-shadow:var(--pop);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.srow .no{width:52px;height:52px;flex:none;border-radius:50%;background:var(--sky2);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:21px}
+.srow .nick{flex:1;min-width:160px}
+.srow .nick input{font-size:23px;font-weight:800;padding:12px 16px}
+.gchips{display:flex;gap:7px;flex-wrap:wrap}
+.gchip{width:54px;height:54px;border-radius:16px;border:3px solid var(--line);background:var(--card);
+  font-weight:900;font-size:21px;color:var(--ink2);box-shadow:0 3px 0 var(--line);transition:.12s}
+.gchip:hover{transform:translateY(-2px)}
+.gchip.on{color:#fff;border-color:transparent}
+.gchip.on:active{transform:translateY(2px)}
+.srow .del{width:44px;height:44px;border-radius:14px;color:var(--coral);font-size:26px;font-weight:900}
+.srow .del:hover{background:#FFEDEA}
+.adv{width:100%;display:none;gap:12px;padding-top:12px;border-top:2px dashed var(--line);flex-wrap:wrap}
+.srow.open .adv{display:flex}
+.adv>div{flex:1;min-width:200px}
+.gsum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.gsum span{padding:9px 18px;border-radius:999px;font-weight:900;font-size:19px;color:#fff}
+
+/* ── 모달 ── */
+#modal{position:fixed;inset:0;background:rgba(38,56,77,.5);display:none;align-items:center;
+  justify-content:center;z-index:100;padding:20px;backdrop-filter:blur(3px)}
+#modal.on{display:flex}
+.sheet{background:var(--card);border:4px solid var(--sun);border-radius:30px;max-width:460px;width:100%;
+  padding:32px;max-height:90vh;overflow:auto;box-shadow:0 8px 0 #E0A81F;
+  animation:pop .42s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{0%{transform:scale(.7) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+.sheet .who{text-align:center;font-weight:900;color:var(--ink2);font-size:19px}
+.sheet .city{font-size:clamp(28px,4.4vw,44px);font-weight:900;text-align:center;letter-spacing:-.02em}
+.sheet .gain{text-align:center;margin:18px 0 12px}
+.sheet .gain svg{width:132px;height:132px;fill:none;stroke:var(--coral);stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round}
+.sheet .gain .nm{margin-top:10px;font-weight:900;font-size:30px;color:var(--coral)}
+.sheet .desc{text-align:center;font-size:23px;font-weight:700;line-height:1.75;
+  background:var(--mint);border-radius:18px;padding:16px 18px}
+
+/* ── 인쇄 카드 ── */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pcard{border:3px solid var(--line);border-radius:22px;padding:20px;background:var(--card)}
+.pcard h3{font-size:23px;font-weight:900;margin-bottom:12px}
+.pcard .k{font-size:14px;color:var(--ink2);font-weight:900;margin-top:14px}
+.pcard .v{font-size:19px;font-weight:600}
+.pcard ul{list-style:none;margin-top:4px}
+.pcard li{font-size:19px;padding:4px 0;font-weight:700}
+.pcard li::before{content:'★ ';color:var(--sun)}
+@media print{body{background:#fff}#bar,.noprint{display:none!important}.pcard{break-inside:avoid;box-shadow:none}}
+
+/* ══ 가로 화면 — 지도 왼쪽, 숫자 오른쪽 ══ */
+/* 가로 화면 — 이벤트 배너를 오른쪽으로 보내 지도에 높이를 넘긴다 */
+@media(orientation:landscape){
+  main{padding:14px}
+  #dash{grid-template-columns:minmax(0,1fr) minmax(290px,0.42fr);
+    grid-template-rows:auto 1fr;gap:11px 14px;align-items:start}
+  .mapcard{grid-area:1/1/3/2;padding:6px}
+  .evtbanner{grid-area:1/2/2/3;flex-direction:column;align-items:flex-start;
+    gap:4px;padding:12px 18px;border-radius:18px;box-shadow:0 4px 0 #E0A81F}
+  .evtbanner .em{display:none}
+  .evtbanner .t{font-size:20px}
+  .evtbanner .d{font-size:15px}
+  .evtbanner .until{margin-left:0;font-size:13px;padding:4px 12px}
+  .stats,.units{grid-area:2/2/3/3}
+  .mapcard svg{height:calc(100vh - 124px);width:auto;max-width:100%;margin:0 auto;min-height:320px}
+  .stats{display:flex;flex-direction:column;gap:10px}
+  .big{padding:12px 16px;border-radius:18px}
+  .big .lab{font-size:16px}
+  .big .v{font-size:clamp(30px,3vw,46px)}
+  .big .prog{height:10px;margin-top:7px}
+  .big .subrow{font-size:14px;margin-top:6px}
+  .units{grid-template-columns:1fr}
+}
+/* 가로로 든 휴대폰은 배너를 위로 되돌린다 (오른쪽 열이 너무 좁아서) */
+@media(orientation:landscape) and (max-height:600px){
+  #dash{grid-template-rows:auto 1fr}
+  .evtbanner{grid-area:1/1/2/3;flex-direction:row;align-items:center}
+  .mapcard{grid-area:2/1/3/2}
+  .stats,.units{grid-area:2/2/3/3}
+}
+/* 가로로 든 휴대폰 — 높이가 아주 낮다 */
+@media(orientation:landscape) and (max-height:600px){
+  #bar{padding:6px 14px}
+  #bar .brand{font-size:17px;margin-right:8px}
+  #bar a.nav{padding:6px 13px;font-size:16px}
+  main{padding:10px}
+  #dash{gap:10px}
+  .evtbanner{padding:9px 16px;border-radius:18px;box-shadow:0 3px 0 #E0A81F}
+  .evtbanner .em{display:none}
+  .evtbanner .t{font-size:18px}
+  .evtbanner .d{font-size:14px}
+  .evtbanner .until{font-size:13px;padding:4px 11px}
+  #dash{grid-template-columns:minmax(0,1.25fr) minmax(240px,1fr)}
+  .evtbanner .d{display:none}
+  .mapcard{padding:5px;border-radius:18px}
+  .mapcard svg{height:calc(100vh - 104px);min-height:0}
+  .big{padding:11px 15px;border-radius:18px}
+  .big .lab{font-size:14px}
+  .big .v{font-size:34px}
+  .prog{height:9px;margin-top:7px}
+  .subrow{font-size:13px;margin-top:5px}
+  .unit{padding:11px 14px;border-radius:16px}
+  .unit .nm{font-size:18px}
+  .unit .km{font-size:22px}
+  .unit .where{font-size:14px}
+  .stats{gap:9px}
+  .units{gap:8px}
+}
+/* ══ 세로 화면 — 지도 위, 숫자 아래로 펼침 ══ */
+@media(orientation:portrait){
+  #dash{grid-template-columns:1fr}
+  .mapcard svg{height:auto;max-height:60vh;min-height:0}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .units{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+}
+/* 세로로 든 휴대폰 */
+@media(orientation:portrait) and (max-width:620px){
+  main{padding:13px}
+  #bar{padding:9px 14px;gap:3px}
+  #bar .brand{width:100%;margin:0 0 4px}
+  #bar a.nav{padding:8px 15px;font-size:18px}
+  .evtbanner{flex-direction:column;align-items:flex-start;gap:6px;padding:13px 18px}
+  .evtbanner .em{display:none}
+  .evtbanner .until{margin-left:0}
+  .mapcard svg{max-height:none}
+  .stats{grid-template-columns:1fr 1fr;gap:11px}
+  .big{padding:14px 16px}
+  .big .lab{font-size:15px}
+  .big .v{font-size:32px}
+  .big .v small{font-size:.4em}
+  .units{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:11px}
+  .item svg{width:50px;height:50px}
+  .bagtop{gap:16px;padding:18px}
+  .bagtop .hero{width:104px}
+  .srow{gap:10px;padding:12px}
+  .srow .nick{min-width:120px}
+  .gchip{width:46px;height:46px;font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<nav id="bar">
+  <div class="brand">국토 <em>체력마라톤</em></div>
+  <a class="nav" href="#/">지도</a>
+  <a class="nav" href="#/backpack">배낭</a>
+  <a class="nav" href="#/table">환산표</a>
+  <div class="sp"></div>
+  <span id="net"></span>
+  <a class="nav" href="#/me">학생</a>
+  <a class="nav" href="#/teacher">선생님</a>
+</nav>
+
+<main>
+  <section id="v-dash" class="view"><div id="dash"></div></section>
+  <section id="v-backpack" class="view"></section>
+  <section id="v-table" class="view"></section>
+  <section id="v-course" class="view"></section>
+  <section id="v-me" class="view"></section>
+  <section id="v-teacher" class="view"></section>
+</main>
+
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+var ICONS = {
+bird:'<path d="M4 15c0-4 3-7 7-7h3l4-3v4l3 2-3 2v3c0 2-2 4-4 4H9a5 5 0 01-5-5z"/><path d="M15 10h.01M8 20l-1 2M13 20l-1 2"/>',
+book:'<path d="M4 4.5h6a3 3 0 013 3v13a2.4 2.4 0 00-2.4-2.4H4z"/><path d="M20 4.5h-6a3 3 0 00-3 3v13a2.4 2.4 0 012.4-2.4H20z"/>',
+cave:'<path d="M3 20V13a9 9 0 0118 0v7"/><path d="M9.5 20v-4a2.5 2.5 0 015 0v4"/><path d="M3 20h18"/>',
+cow:'<path d="M5 10c0-2 1.5-3.5 3.5-3.5h7C17.5 6.5 19 8 19 10v4a4 4 0 01-4 4H9a4 4 0 01-4-4z"/><path d="M5 8 3 5m16 3 2-3M10 12h.01M14 12h.01M10.5 15h3"/>',
+crab:'<ellipse cx="12" cy="13" rx="6.5" ry="4.5"/><path d="M9.5 12h.01M14.5 12h.01"/><path d="M5.5 11 2.5 8m0 0V5m16 6 3-3m0 0V5M7 17l-2.5 3M17 17l2.5 3M10 17.5v3M14 17.5v3"/>',
+egg:'<path d="M12 3c-3.5 0-6.5 5-6.5 10a6.5 6.5 0 0013 0C18.5 8 15.5 3 12 3z"/><path d="M9 12l2 2 2-3 2 2"/>',
+fish:'<path d="M3 12c3-4 7-5 10-5s6 2 7.5 5c-1.5 3-4.5 5-7.5 5s-7-1-10-5z"/><path d="M20.5 12 22 8.5m-1.5 3.5L22 15.5M8 12h.01"/>',
+fort:'<path d="M4 20V9l2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2v11z"/><path d="M4 20h16M9 20v-5h6v5"/>',
+note:'<path d="M9 18V5.5l10-2V16"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2"/><ellipse cx="16.5" cy="16" rx="2.5" ry="2"/>',
+plane:'<path d="M10.5 3.5a1.5 1.5 0 013 0V9l8 4.5v2.5l-8-2.5v4l2.5 2v2L12 20l-4-1.5v-2l2.5-2v-4L2.5 16v-2.5L10.5 9z"/>',
+pot:'<path d="M6 9h12l-1 10a2 2 0 01-2 1.8H9A2 2 0 017 19z"/><path d="M4.5 9h15M9 9V6a3 3 0 016 0v3"/>',
+rice:'<path d="M12 21V9"/><path d="M12 9c-3 0-5-2-5-4.5 3 0 5 2 5 4.5zM12 9c3 0 5-2 5-4.5-3 0-5 2-5 4.5z"/><path d="M12 15c-3 0-5-2-5-4.5 3 0 5 2 5 4.5zM12 15c3 0 5-2 5-4.5-3 0-5 2-5 4.5z"/>',
+rocket:'<path d="M12 2.5c3 2.5 4.5 6 4.5 10L12 17l-4.5-4.5c0-4 1.5-7.5 4.5-10z"/><circle cx="12" cy="9.5" r="2"/><path d="M8.5 14 6 16.5V20l3-1.5M15.5 14l2.5 2.5V20l-3-1.5"/>',
+ship:'<path d="M3 15h18l-2.5 5.5H5.5z"/><path d="M5.5 15V9h13v6M12 9V4h6v5"/>',
+snow:'<path d="M12 2.5v19M3.5 7.2l17 9.6M20.5 7.2l-17 9.6"/><path d="M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+tower:'<path d="M9 21h6M10 21l1-8h2l1 8"/><path d="M11 13V8M13 13V8M8 8h8l-4-5.5z"/><path d="M9.5 11h5"/>',
+tree:'<path d="M12 21v-4"/><path d="M12 3 7 10h3l-4 6h12l-4-6h3z"/>',
+compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 10.5 10.5 8.5 15.5 13.5 13.5Z"/>',
+light:'<path d="M9.5 21h5M10.5 21l.8-9h1.4l.8 9M10.8 12h2.4l-.4-4h-1.6z"/><path d="M12 3.5v2M7.5 6l1.3 1.3M16.5 6l-1.3 1.3"/>',
+stone:'<rect x="3" y="7" width="18" height="10" rx="1"/><path d="M3 12h18M9 7v5M15 12v5"/>',
+pear:'<path d="M12 7c-1 1.5-3.5 2.5-3.5 6.5a3.5 4.5 0 007 0C15.5 9.5 13 8.5 12 7z"/><path d="M12 7V3.5M12 4c1.6 0 2.6-.8 2.6-2"/>',
+walnut:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M8.2 5.6c2.2 2.4 2.2 10.4 0 12.8M15.8 5.6c-2.2 2.4-2.2 10.4 0 12.8"/>',
+crown:'<path d="M4 18h16M4 18 5 7.5l4.2 4L12 5l2.8 6.5 4.2-4L20 18"/>',
+hunmin:'<rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M8 8h5M8 8v4.5M16 8v8M13 16h3"/>',
+flask:'<path d="M10 3.5v6L5 19.2a1 1 0 001 1.3h12a1 1 0 001-1.3L14 9.5v-6M9 3.5h6M7.2 14.5h9.6"/>',
+berry:'<path d="M12 21c-3.8 0-6-2.8-6-6 0-2 2.7-4 6-4s6 2 6 4c0 3.2-2.2 6-6 6z"/><path d="M12 11V7.5M9 6.5c1.2 0 2.2.4 3 1 .8-.6 1.8-1 3-1"/>',
+pagoda:'<path d="M5 8.5h14M6 12.5h12M7.5 16.5h9M9.5 20.5h5M12 3.5 7.5 8.5M12 3.5l4.5 5M9.5 12.5v-4M14.5 12.5v-4M10.5 16.5v-4M13.5 16.5v-4"/>',
+roof:'<path d="M2.5 13c3.2-4.5 6.2-6.5 9.5-6.5s6.3 2 9.5 6.5"/><path d="M2.5 13v2.2c3.2-4.5 6.2-6.5 9.5-6.5s6.3 2 9.5 6.5V13M6 17.5h12M8 21h8"/>',
+leaf:'<path d="M12 21v-6.5M12 14.5 6 10.8l2.2-1.2-3-2.8 3.2.5L7 3.5l4.2 3.2L12 2.5l.8 4.2L17 3.5l-1.4 3.8 3.2-.5-3 2.8 2.2 1.2z"/>',
+brush:'<path d="M12 3c-1.6 3.2-2.2 6.2-2.2 9.2h4.4C14.2 9.2 13.6 6.2 12 3z"/><path d="M9.8 12.2v3.6a2.2 2.2 0 004.4 0v-3.6M12 18v3.2"/>',
+peak:'<path d="M2 19.5 9 7l4 6.2 2.2-3.2L22 19.5z"/><path d="M9 7l2.2 3.4"/>',
+reed:'<path d="M7.5 21c0-6.5 1-10.5 1-14.5M12 21c0-7.5 1-11.5 1-15.5M16.5 21c0-6.5 1-9.5 1-13.5"/><path d="M8.5 4c-1.6 1.2-1.6 3.2 0 4.4 1.6-1.2 1.6-3.2 0-4.4zM13 3c-1.6 1.2-1.6 3.2 0 4.4 1.6-1.2 1.6-3.2 0-4.4zM17.5 5.2c-1.6 1.2-1.6 3.2 0 4.4 1.6-1.2 1.6-3.2 0-4.4z"/>',
+turtle:'<path d="M3 15.5h18l-2.2 4.2H5.2z"/><path d="M6 15.5c0-4.4 2.8-7.5 6-7.5s6 3.1 6 7.5"/><path d="M9.2 12.5h.01M12 10.2h.01M14.8 12.5h.01M12 14h.01"/>',
+lantern:'<path d="M12 2.8v2.2M12 19v2.2"/><ellipse cx="12" cy="12" rx="6" ry="7"/><path d="M6 12h12M12 5v14"/>',
+blossom:'<circle cx="12" cy="12" r="2.2"/><path d="M11.6 9.9c-.6-2.8-3-4.4-3-4.4s2.9-.4 4.4 1.9M14.1 11.6c2.8-.6 4.4-3 4.4-3s.4 2.9-1.9 4.4M12.4 14.1c.6 2.8 3 4.4 3 4.4s-2.9.4-4.4-1.9M9.9 12.4c-2.8.6-4.4 3-4.4 3s-.4-2.9 1.9-4.4"/>',
+camellia:'<circle cx="12" cy="9.5" r="3.6"/><path d="M12 9.5 8.4 6M12 9.5 15.6 6M12 9.5l-3.6 3.5M12 9.5l3.6 3.5"/><path d="M12 13.5v7.8M12 18c2.2 0 4-1.2 4-3.2"/>',
+whale:'<path d="M3 14.2c2-4 6-6.2 10-6.2s7 2 8 5c-2 3-6 4.2-10 4.2S4 16 3 14.2z"/><path d="M21 13.2l1.2-4.2-3.2 2.2M8 12h.01"/>',
+observ:'<path d="M9 21h6M10.2 21V9M13.8 21V9M10.2 9c0-3.2 1-5.2 1.8-5.2S13.8 5.8 13.8 9M8 5.5h8M11 13.5h2"/>',
+sunrise:'<path d="M2.5 18.5h19M7 18.5a5 5 0 0110 0"/><path d="M12 4.5v2.2M5.2 8.5l1.6 1.6M18.8 8.5l-1.6 1.6M2 13.2h2.2M19.8 13.2H22"/>',
+apple:'<path d="M12 8.2c-3 0-5 2.2-5 6.2s2 6.8 5 6.8 5-2.8 5-6.8-2-6.2-5-6.2z"/><path d="M12 8.2V5M12 5c2.2 0 3.2-1 3.2-2.2"/>',
+mount:'<path d="M2 20h20M4 20 10 7.5l4 7 2.2-3.2L21.5 20"/><path d="M8 12h4"/>',
+mask:'<path d="M6 5.2c4-1.2 8-1.2 12 0 0 8.5-2.2 15.5-6 15.5S6 13.7 6 5.2z"/><path d="M9.2 10.5h2M13 10.5h2M9 15.2c2 1.2 4 1.2 6 0"/>',
+temple:'<path d="M2 9.5h20L12 3.2z"/><path d="M4.5 9.5v8.5M19.5 9.5v8.5M8 18v-5.5h8V18M2 21h20M2 18h20"/>',
+bamboo:'<path d="M9 21V3M15 21V3M9 8.5h6M9 14.5h6M15 6.2c2 0 3.2-1 3.2-2.4M9 12.5c-2 0-3.2-1-3.2-2.4"/>',
+hanji:'<path d="M4 6h11.5L20 10.2V19H8.5L4 14.6z"/><path d="M8.5 19v-8.8H20M4 6l4.5 4.2"/>',
+wave:'<path d="M2 8.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 13.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 18.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+flag:'<path d="M6 21.5V3M6 4.2h13l-3 4.2 3 4.2H6"/>'
+};
+function icon(id){return '<svg viewBox="0 0 24 24">'+(ICONS[id]||ICONS.flag)+'</svg>'}
+
+var LAND='M135 170 L88 225 L98 300 L68 338 L100 405 L115 467 L100 530 L92 583 '+
+  'L85 642 L85 680 L115 750 L177 708 L254 700 L300 675 L346 658 L431 658 L500 617 '+
+  'L554 550 L558 458 L562 367 L546 267 L485 167 L431 100 L394 32 L262 83 L177 133 Z';
+/* 5개 권역을 면으로 나눈다. 사회 시간에 배우는 구분과 같다. */
+var REGIONS=[
+ {n:'수도권', f:'#FFE1DC', st:'#F5B8AE', tx:'#C97A6C', lx:150, ly:178,
+  d:'M177 133 L135 170 L88 225 L98 300 L95 312 L250 318 L285 255 L290 70 L262 83 Z'},
+ {n:'강원도', f:'#DFF2E5', st:'#A9D8BA', tx:'#5FA47C', lx:395, ly:145,
+  d:'M290 70 L394 32 L431 100 L485 167 L549 285 L370 310 L285 255 Z'},
+ {n:'충청도', f:'#FFF4D8', st:'#F0D48C', tx:'#C09A3A', lx:132, ly:370,
+  d:'M250 318 L285 255 L370 310 L340 470 L240 470 L115 467 L100 405 L68 338 L95 312 Z'},
+ {n:'전라도', f:'#E3EDFF', st:'#B3C9EE', tx:'#6D86BE', lx:152, ly:692,
+  d:'M240 470 L340 470 L325 560 L300 675 L254 700 L177 708 L115 750 L85 680 L85 642 '+
+    'L92 583 L100 530 L115 467 Z'},
+ {n:'경상도', f:'#F1E7FF', st:'#C9B4EE', tx:'#8C74C4', lx:480, ly:420,
+  d:'M370 310 L549 285 L562 367 L558 458 L554 550 L500 617 L431 658 L346 658 L300 675 '+
+    'L325 560 L340 470 Z'}
+];
+
+var LBL_RIGHT={'서울':1,'세종':1,'대전':1,'여수':1};
+var STAGE=[
+  {n:'첫 걸음',e:'🌱'},{n:'여행자',e:'🎒'},{n:'탐험가',e:'🧭'},
+  {n:'길잡이',e:'🗺️'},{n:'국토 지킴이',e:'🏅'},{n:'대장정 완주자',e:'🏆'}
+];
+</script>
+
+<script>
+/* ═══ 상태와 통신 ═══ */
+var S={state:null,cities:null,table:null,config:null,token:null,stok:null,me:null,sel:0,lastErr:null};
+var QKEY='ktm_q', TKEY='ktm_t', SKEY='ktm_s';
+try{S.token=localStorage.getItem(TKEY);S.stok=localStorage.getItem(SKEY)}catch(e){}
+
+function call(action,payload){
+  return new Promise(function(res,rej){
+    var p=payload||{};
+    if(S.token)p.token=S.token;
+    if(typeof google==='undefined'||!google.script||!google.script.run){
+      return rej({code:'NO_HOST',message:'앱스스크립트 웹 앱 주소로 접속해 주세요. 파일을 직접 열면 동작하지 않습니다.'});
+    }
+    google.script.run
+      .withSuccessHandler(function(r){
+        if(r&&r.ok){netClear();res(r.data)}
+        else rej(r&&r.error?r.error:{code:'UNKNOWN',message:'응답을 받지 못했습니다.'});
+      })
+      .withFailureHandler(function(e){
+        rej({code:'SERVER',message:(e&&e.message)?e.message:String(e)});
+      })
+      .api(action,p);
+  });
+}
+function netClear(){var n=document.getElementById('net');n.textContent='';S.lastErr=null}
+function netErr(e){
+  S.lastErr=e;
+  document.getElementById('net').textContent='⚠ 연결 문제';
+}
+
+function queuePush(i){try{var q=queueRead();q.push(i);localStorage.setItem(QKEY,JSON.stringify(q.slice(-40)))}catch(e){}}
+function queueRead(){try{return JSON.parse(localStorage.getItem(QKEY)||'[]')}catch(e){return[]}}
+function queueFlush(){
+  var q=queueRead();if(!q.length||!S.token)return;
+  var next=q.shift();
+  call('records.save',next).then(function(){
+    try{localStorage.setItem(QKEY,JSON.stringify(q))}catch(e){}
+    if(q.length)queueFlush();else toast('저장 대기 중이던 기록을 모두 보냈어요!');
+  }).catch(function(){});
+}
+
+function toast(msg){
+  var d=document.createElement('div');d.textContent=msg;
+  d.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#26384D;'+
+    'color:#fff;padding:14px 26px;border-radius:18px;z-index:200;font-weight:800;font-size:15px;'+
+    'box-shadow:0 5px 0 rgba(0,0,0,.18);max-width:92vw;text-align:center';
+  document.body.appendChild(d);setTimeout(function(){d.remove()},3400);
+}
+/* 한국어 조사. 받침에 따라 갈린다. 서울"로", 대전"으로". */
+function josa(w,kind){
+  w=String(w||'');
+  if(!w) return '';
+  var last=w.charCodeAt(w.length-1)-0xAC00;
+  if(last<0||last>11171) return kind==='로'?'로':(kind==='을'?'를':(kind==='이'?'가':'는'));
+  var jong=last%28;
+  if(kind==='로') return jong===0||jong===8?'로':'으로';   // ㄹ 받침은 '로'
+  if(kind==='을') return jong?'을':'를';
+  if(kind==='이') return jong?'이':'가';
+  return jong?'은':'는';
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fx(n,d){return (Number(n)||0).toFixed(d==null?1:d)}
+function unit(){return (S.state&&S.state.단위목록&&S.state.단위목록[S.sel])||null}
+
+/* ═══ 라우팅 ═══ */
+var ROUTES=['/','/backpack','/course','/table','/me','/teacher'];
+function route(){
+  var h=(location.hash||'#/').slice(1);
+  var base='/'+(h.split('/')[1]||'');
+  if(ROUTES.indexOf(base)<0)base='/';
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});
+  document.querySelectorAll('#bar a.nav').forEach(function(a){
+    a.classList.toggle('on',a.getAttribute('href')==='#'+base)});
+  var id={'/':'v-dash','/backpack':'v-backpack','/course':'v-course','/table':'v-table',
+    '/me':'v-me','/teacher':'v-teacher'}[base];
+  document.getElementById(id).classList.add('on');
+  ({'/':renderDash,'/backpack':renderBag,'/course':renderCourse,'/table':renderTable,
+    '/me':renderMe,'/teacher':renderTeacher}[base])(h);
+}
+window.addEventListener('hashchange',route);
+
+/* 문제가 생기면 감추지 않고 그대로 보여준다 */
+function problem(el,e,retry){
+  el.innerHTML='<div class="card" style="max-width:620px;margin:6vh auto;border-color:var(--coral);'+
+    'box-shadow:0 4px 0 #DB5B4C">'+
+    '<h1>잠깐, 연결이 안 돼요</h1>'+
+    '<p class="sub">아래 내용을 보고 하나씩 확인해 주세요.</p>'+
+    '<div class="note" style="background:#FFF0EC;border-color:#FFC9BE">'+
+      '<b>오류 내용</b><br>'+esc(e&&e.message?e.message:'알 수 없는 오류')+'</div>'+
+    '<h2 style="margin-top:8px">이럴 때 이렇게</h2>'+
+    '<table><tbody>'+
+    '<tr><td><b>시트가 없다고 나올 때</b></td><td>Apps Script 편집기에서 <code>setup</code>을 실행하세요.</td></tr>'+
+    '<tr><td><b>스프레드시트를 못 찾을 때</b></td><td>스프레드시트에서 [확장 프로그램 &gt; Apps Script]로 다시 여세요. 새 프로젝트로 만들면 시트에 연결되지 않습니다.</td></tr>'+
+    '<tr><td><b>파일을 직접 열었을 때</b></td><td>배포한 웹 앱 주소(<code>/exec</code>로 끝나는 주소)로 접속하세요.</td></tr>'+
+    '<tr><td><b>권한 안내가 떴을 때</b></td><td>배포 설정에서 실행 계정 <b>나</b>, 액세스 <b>링크가 있는 모든 사용자</b>인지 확인하세요.</td></tr>'+
+    '</tbody></table>'+
+    '<div class="row" style="margin-top:18px"><button class="btn" id="retry">다시 시도</button></div></div>';
+  var b=document.getElementById('retry');
+  if(b)b.onclick=function(){netClear();(retry||refresh)()};
+}
+</script>
+
+<script>
+/* ═══ 지도 — 도시를 점이 아니라 면으로 ═══ */
+
+/* 반평면 자르기 — 보로노이 셀을 만드는 데 쓴다 (셀은 항상 볼록) */
+function clipHalf(poly,a,b,c){
+  var out=[],n=poly.length;
+  for(var i=0;i<n;i++){
+    var P=poly[i],Q=poly[(i+1)%n];
+    var dp=a*P[0]+b*P[1]-c, dq=a*Q[0]+b*Q[1]-c;
+    if(dp<=0) out.push(P);
+    if((dp<0&&dq>0)||(dp>0&&dq<0)){
+      var t=dp/(dp-dq);
+      out.push([P[0]+(Q[0]-P[0])*t, P[1]+(Q[1]-P[1])*t]);
+    }
+  }
+  return out;
+}
+
+/* 도시마다 "여기서 가장 가까운 도시" 영역을 만든다. 한 번만 계산해 둔다. */
+var CELLS=null;
+function buildCells(cities){
+  if(CELLS) return CELLS;
+  CELLS=cities.map(function(c){
+    var box=[[-40,-40],[MAP_W+40,-40],[MAP_W+40,MAP_H+40],[-40,MAP_H+40]];
+    cities.forEach(function(o){
+      if(o.n===c.n) return;
+      var a=o.x-c.x, b=o.y-c.y;
+      box=clipHalf(box,a,b,a*(c.x+o.x)/2+b*(c.y+o.y)/2);
+    });
+    return {n:c.n, r:c.r, x:c.x, y:c.y, cell:box};
+  });
+  return CELLS;
+}
+function cellPath(cell){
+  if(!cell||cell.length<3) return '';
+  return 'M'+cell.map(function(p){return fx(p[0],1)+' '+fx(p[1],1)}).join(' L ')+' Z';
+}
+
+function buildMap(cities,units,visitedAll){
+  var cells=buildCells(cities);
+  var byR={};REGIONS.forEach(function(r){byR[r.n]=r});
+
+  // 이름을 늘 보여줄 도시 — 지금 있는 곳과 다음 목적지만.
+  // 나머지는 손가락이나 마우스를 올리면 나온다.
+  var show={};
+  units.forEach(function(u){ if(u.현재도시) show[u.현재도시]=1; });
+
+  var faces='',labels='';
+  cells.forEach(function(c){
+    var R=byR[c.r]||REGIONS[0];
+    var v=visitedAll[c.n];
+    faces+='<path class="cell'+(v?' on':'')+'" data-city="'+esc(c.n)+'" d="'+cellPath(c.cell)+
+      '" fill="'+(v?R.st:R.f)+'"><title>'+esc(c.n)+'</title></path>';
+    if(show[c.n]) labels+='<text class="citytxt" x="'+c.x+'" y="'+(c.y-38)+'">'+esc(c.n)+'</text>';
+  });
+
+  // 권역 이름 자리에 도시 이름이 오면 권역 쪽을 접는다. 도시가 더 중요한 정보라서.
+  var 라벨점=cells.filter(function(c){return show[c.n]}).map(function(c){return [c.x,c.y-38]});
+  var regionLabels=REGIONS.filter(function(r){
+    return !라벨점.some(function(p){
+      return Math.abs(p[0]-r.lx)<115 && Math.abs(p[1]-r.ly)<44;
+    });
+  }).map(function(r){
+    return '<text class="regiontxt" x="'+r.lx+'" y="'+r.ly+'" fill="'+r.tx+'">'+r.n+'</text>';
+  }).join('');
+
+  var trails='',pins='';
+  units.forEach(function(u,i){
+    // 지나온 길 전체를 그리면 지도가 실타래가 된다. 최근 다섯 구간만.
+    var recent=(u.방문||[]).slice(-6);
+    var pts=recent.map(function(n){
+      var c=cities.filter(function(x){return x.n===n})[0];
+      return c?c.x+' '+c.y:null;
+    }).filter(Boolean);
+    if(u.x||u.y) pts.push(fx(u.x,1)+' '+fx(u.y,1));
+    if(pts.length>1)
+      trails+='<path class="trail" d="M'+pts.join(' L ')+'" style="stroke:'+u.색+'"/>';
+    if(u.다음도시){
+      var nx=cities.filter(function(x){return x.n===u.다음도시})[0];
+      if(nx) trails+='<path class="trail next" d="M'+fx(u.x,1)+' '+fx(u.y,1)+' L '+nx.x+' '+nx.y+
+        '" style="stroke:'+u.색+'"/>';
+    }
+    pins+='<g class="bob" style="animation-delay:'+(i*0.22)+'s">'+
+      '<ellipse cx="'+fx(u.x,1)+'" cy="'+fx(u.y+8,1)+'" rx="11" ry="4" fill="#26384D" opacity=".15"/>'+
+      '<path class="pin" fill="'+u.색+'" d="M'+fx(u.x,1)+' '+fx(u.y+6,1)+
+        'c-11-13-16-19-16-27a16 16 0 0132 0c0 8-5 14-16 27z"/>'+
+      '<circle cx="'+fx(u.x,1)+'" cy="'+fx(u.y-22,1)+'" r="6.5" fill="#fff"/></g>';
+  });
+
+  var deco=
+    // 해
+    '<g class="deco" stroke="#FFC542" stroke-width="4">'+
+    '<circle cx="516" cy="76" r="25" fill="#FFE08A" stroke="#FFC542"/>'+
+    '<path d="M516 34v-13M516 131v13M472 76h-13M573 76h13M486 46l-9-9M546 106l9 9M546 46l9-9M486 106l-9 9"/></g>'+
+    // 구름
+    '<g class="deco drift" fill="#fff" stroke="#CFE6F7" stroke-width="3">'+
+    '<path d="M118 96a21 21 0 0140 0 16 16 0 010 32h-40a16 16 0 010-32z"/></g>'+
+    '<g class="deco drift" style="animation-delay:2.4s" fill="#fff" stroke="#CFE6F7" stroke-width="3">'+
+    '<path d="M446 806a17 17 0 0132 0 13 13 0 010 26h-32a13 13 0 010-26z"/></g>'+
+    // 갈매기
+    '<g class="deco drift" style="animation-delay:3.6s" stroke="#9FC4DE" stroke-width="3.5">'+
+    '<path d="M330 60c6-7 12-7 17 0M352 52c6-7 12-7 17 0"/></g>'+
+    // 배
+    '<g class="deco drift" style="animation-delay:1.2s" stroke="#8FB8D6" stroke-width="3.5">'+
+    '<path d="M24 512h46l-8 14H32z" fill="#fff"/><path d="M47 512v-28l21 19h-21" fill="#FFD8A8"/></g>'+
+    // 물고기와 물결
+    '<g class="deco" stroke="#B9DCF2" stroke-width="3.5">'+
+    '<path d="M40 690c8-7 18-7 24 0-6 7-16 7-24 0z" fill="#DCF0FB"/>'+
+    '<path d="M64 690l7-5v10z" fill="#DCF0FB"/>'+
+    '<path d="M470 330c8-8 16-8 24 0s16 8 24 0"/>'+
+    '<path d="M300 880c8-8 16-8 24 0s16 8 24 0"/>'+
+    '<path d="M40 250c8-8 16-8 24 0s16 8 24 0"/></g>';
+
+  // 오목한 해안선은 SVG clipPath 로 정확히 잘라 낸다
+  // 위아래 빈 여백을 잘라 같은 높이에서 지도를 더 크게 보여 준다
+  return '<svg viewBox="8 14 '+(MAP_W-18)+' '+(MAP_H-26)+'" role="img" aria-label="국토 탐방 지도">'+
+    '<defs>'+
+      '<clipPath id="landclip"><path d="'+LAND+'"/><path d="'+JEJU+'"/></clipPath>'+
+      '<filter id="soft" x="-10%" y="-10%" width="130%" height="130%">'+
+        '<feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#3B6B8C" flood-opacity=".2"/>'+
+      '</filter>'+
+    '</defs>'+
+    deco+
+    '<g filter="url(#soft)">'+
+      '<path d="'+LAND+'" fill="#FBFDFC"/><path d="'+JEJU+'" fill="#FBFDFC"/></g>'+
+    '<g clip-path="url(#landclip)">'+faces+'</g>'+
+    '<path class="coast" d="'+LAND+'"/><path class="coast" d="'+JEJU+'"/>'+
+    regionLabels+trails+pins+labels+'</svg>';
+}
+
+function bindMapTips(root){
+  var tip=document.getElementById('tip');
+  if(!tip){
+    tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+  }
+  function show(e,name){
+    tip.textContent=name;tip.classList.add('on');
+    var x=(e.touches?e.touches[0].clientX:e.clientX);
+    var y=(e.touches?e.touches[0].clientY:e.clientY);
+    tip.style.left=Math.min(window.innerWidth-tip.offsetWidth-10,Math.max(10,x-tip.offsetWidth/2))+'px';
+    tip.style.top=Math.max(10,y-tip.offsetHeight-16)+'px';
+  }
+  root.querySelectorAll('.cell').forEach(function(el){
+    var n=el.dataset.city;
+    el.addEventListener('mouseenter',function(e){show(e,n)});
+    el.addEventListener('mousemove',function(e){show(e,n)});
+    el.addEventListener('mouseleave',function(){tip.classList.remove('on')});
+    el.addEventListener('touchstart',function(e){show(e,n)},{passive:true});
+    el.addEventListener('touchend',function(){setTimeout(function(){tip.classList.remove('on')},1400)});
+  });
+}
+
+/* ═══ 대시보드 ═══ */
+function renderDash(){
+  var el=document.getElementById('dash');
+  if(S.lastErr)return problem(el,S.lastErr);
+  if(!S.state||!S.cities)return el.innerHTML='<p class="empty">불러오는 중…</p>';
+  var st=S.state,cities=S.cities.도시;
+
+  if(!st.세팅완료){
+    return el.innerHTML='<div class="card" style="grid-column:1/-1;text-align:center;padding:44px">'+
+      '<div style="font-size:52px">🎒</div><h1>아직 출발 전이에요</h1>'+
+      '<p class="sub">선생님이 세팅을 마치면 지도가 열립니다.</p>'+
+      '<a class="btn" href="#/teacher">세팅하러 가기</a></div>';
+  }
+
+  var units=st.단위목록.map(function(u,i){u.__i=i;return u});
+  var 모둠=st.참여단위==='모둠';
+  var visited={};units.forEach(function(u){(u.방문||[]).forEach(function(n){visited[n]=1})});
+  var evt=st.활성이벤트;
+
+  var banner=evt?'<div class="evtbanner"><div class="em">✨</div>'+
+    '<div><div class="t">'+esc(evt.제목)+'</div><div class="d">'+esc(evt.문구)+'</div></div>'+
+    '<div class="until">'+esc(String(evt.종료일).slice(5))+'까지</div></div>':'';
+
+  var right;
+  if(모둠){
+    right='<div class="units">'+units.map(function(u,i){
+      return '<div class="unit" style="color:'+u.색+'">'+
+        '<div class="top"><span class="dot" style="background:'+u.색+'"></span>'+
+        '<span class="nm" style="color:var(--ink)">'+esc(u.이름)+'</span>'+
+        '<span class="km num" style="color:'+u.색+'">'+u.아이템수+
+          '<span style="font-size:15px">곳</span></span></div>'+
+        '<div class="where">'+
+        (u.인원?esc(u.현재도시||'출발 전')+
+          (u.다음도시?' → <b style="color:'+u.색+'">'+esc(u.다음도시)+'</b> 까지 '+fx(u.다음까지)+'km':'')
+         :'아직 학생이 없어요')+
+        '</div>'+
+        '<div class="prog"><i style="width:'+Math.min(100,u.아이템수/st.목표도시수*100)+
+          '%;background:'+u.색+'"></i></div>'+
+        '<div class="row" style="margin-top:7px;gap:6px">'+
+          '<a class="mini" href="#/backpack" data-u="'+i+'">배낭</a>'+
+          '<a class="mini" href="#/course" data-u="'+i+'">길 정하기</a></div>'+
+        '</div>';
+    }).join('')+'</div>';
+  }else{
+    var u=units[0]||{진행거리:0,오늘전진:0,현재도시:null,다음도시:null,아이템수:0,단계:0,구간진행률:0};
+    right='<div class="stats">'+
+      '<div class="big"><div class="lab">탐방한 도시</div>'+
+        '<div class="v num">'+u.아이템수+'<small>/ '+st.목표도시수+' 곳</small></div>'+
+        '<div class="prog"><i style="width:'+Math.min(100,u.아이템수/st.목표도시수*100)+'%"></i></div>'+
+        '<div class="subrow"><span>'+STAGE[u.단계].e+' '+STAGE[u.단계].n+'</span>'+
+        '<span>전국 '+st.총도시수+'곳 중</span></div></div>'+
+      '<div class="big today"><div class="lab">오늘 간 거리</div>'+
+        '<div class="v num">+'+fx(u.오늘전진)+'<small>km</small></div></div>'+
+      '<div class="big"><div class="lab">지금 '+esc(u.현재도시||'출발 전')+'</div>'+
+        (u.다음도시?'<div class="v num" style="font-size:clamp(24px,2.8vw,36px)">'+
+            esc(u.다음도시)+'까지 '+fx(u.다음까지)+'<small>km</small></div>'+
+          '<div class="prog"><i style="width:'+u.구간진행률+'%;background:var(--coral)"></i></div>':
+          '<div class="v" style="font-size:30px">모든 도시 탐방! 🏆</div>')+
+        '<div class="subrow"><span>'+st.경과일+'일째 / '+st.운영일수+'일</span>'+
+        '<span>모두 '+fx(u.진행거리)+'km</span></div></div>'+
+      '<a class="big" href="#/course" style="display:block;border-color:var(--grass);'+
+        'box-shadow:0 4px 0 #43A473"><div class="lab">다음에 어디로 갈까요?</div>'+
+        '<div class="v" style="font-size:26px">🧭 길 정하기</div></a>'+
+    '</div>';
+  }
+
+  el.innerHTML=banner+'<div class="mapcard">'+buildMap(cities,units,visited)+'</div>'+right;
+  bindMapTips(el);
+  el.querySelectorAll('[data-u]').forEach(function(a){
+    a.onclick=function(){S.sel=Number(a.dataset.u)};
+  });
+  if(st.미확인도착&&st.미확인도착.length)showArrival(st.미확인도착,0);
+}
+
+function showArrival(list,i){
+  if(i>=list.length){
+    document.getElementById('modal').classList.remove('on');
+    return call('confirmArrival',{}).then(refresh).catch(function(){});
+  }
+  var a=list[i],모둠=S.state.참여단위==='모둠';
+  document.getElementById('sheet').innerHTML=
+    '<div class="who">'+(모둠?esc(a.단위)+' · ':'')+esc(a.권역||'')+'</div>'+
+    '<div class="city">'+esc(a.도시명)+' 도착! 🎉</div>'+
+    '<div class="gain">'+icon(a.아이콘)+'<div class="nm">'+esc(a.아이템명)+'</div></div>'+
+    '<div class="desc">'+esc(a.소개글)+'</div>'+
+    '<div class="row end" style="margin-top:22px">'+
+    '<button class="btn go" id="nx">'+(i<list.length-1?'다음 →':'배낭에 담기')+'</button></div>';
+  document.getElementById('modal').classList.add('on');
+  document.getElementById('nx').onclick=function(){showArrival(list,i+1)};
+}
+
+function showCity(c){
+  if(!c)return;
+  document.getElementById('sheet').innerHTML=
+    '<div class="who">'+esc(c.r)+'</div>'+
+    '<div class="city">'+esc(c.n)+'</div>'+
+    '<div class="gain">'+icon(c.icon)+'<div class="nm">'+esc(c.item)+'</div></div>'+
+    '<div class="desc">'+esc(c.desc)+'</div>'+
+    '<div class="row end" style="margin-top:20px">'+
+    '<button class="btn ghost" onclick="document.getElementById(\'modal\').classList.remove(\'on\')">닫기</button></div>';
+  document.getElementById('modal').classList.add('on');
+}
+
+/* ═══ 여행 배낭 — 모둠 모드에서는 우리 모둠 것만 ═══ */
+function renderBag(){
+  var el=document.getElementById('v-backpack');
+  if(S.lastErr)return problem(el,S.lastErr);
+  if(!S.state||!S.cities)return el.innerHTML='<p class="empty">불러오는 중…</p>';
+  var st=S.state,모둠=st.참여단위==='모둠';
+  var 교사=!!S.token;
+
+  // 학생은 자기 모둠만, 선생님은 탭으로 전부, 로그인 안 했으면 요약만
+  var 볼수있는=null;
+  if(!모둠) 볼수있는=0;
+  else if(교사){ if(S.sel>=st.단위목록.length)S.sel=0; 볼수있는=S.sel; }
+  else if(S.me){
+    var mi=st.단위목록.findIndex(function(u){return u.이름===S.me.단위});
+    볼수있는=mi>=0?mi:null;
+  }
+
+  if(볼수있는==null){
+    el.innerHTML='<h1>여행 배낭 🎒</h1>'+
+      '<p class="sub">우리 모둠이 모은 도시는 학생 로그인을 하면 볼 수 있어요.</p>'+
+      '<div class="units" style="margin-bottom:18px">'+st.단위목록.map(function(u){
+        return '<div class="unit" style="color:'+u.색+'"><div class="top">'+
+          '<span class="dot" style="background:'+u.색+'"></span>'+
+          '<span class="nm" style="color:var(--ink)">'+esc(u.이름)+'</span>'+
+          '<span class="km num" style="color:'+u.색+'">'+u.아이템수+
+            '<span style="font-size:15px">곳</span></span></div>'+
+          '<div class="prog"><i style="width:'+Math.min(100,u.아이템수/st.목표도시수*100)+
+            '%;background:'+u.색+'"></i></div></div>';
+      }).join('')+'</div>'+
+      '<div class="row"><a class="btn go" href="#/me">🧒 학생 로그인</a>'+
+      '<a class="btn ghost" href="#/teacher">선생님 로그인</a></div>';
+    return;
+  }
+
+  var u=st.단위목록[볼수있는];
+  var cityBy={};S.cities.도시.forEach(function(c){cityBy[c.n]=c});
+  var tabs=(모둠&&교사)?'<div class="tabs">'+st.단위목록.map(function(x,i){
+    return '<button data-t="'+i+'"'+(i===S.sel?' class="on"':'')+'>'+esc(x.이름)+' '+x.아이템수+'</button>';
+  }).join('')+'</div>':'';
+
+  var items=(u.방문||[]).map(function(n){
+    var c=cityBy[n]||{icon:'flag',item:'?'};
+    return '<button class="item has" data-c="'+esc(n)+'">'+icon(c.icon)+
+      '<div class="nm">'+esc(c.item)+'</div><div class="cy">'+esc(n)+'</div></button>';
+  }).join('');
+  var 남은=Math.max(0,st.목표도시수-u.아이템수);
+  for(var i=0;i<Math.min(남은,12);i++)
+    items+='<div class="item"><svg viewBox="0 0 24 24">'+ICONS.flag+'</svg>'+
+      '<div class="nm">???</div><div class="cy">앞으로</div></div>';
+
+  el.innerHTML=tabs+
+    (모둠&&!교사?'<div class="note">우리 모둠 배낭이에요. 다른 모둠 것은 볼 수 없어요.</div>':'')+
+    '<div class="bagtop"><div class="hero">'+hero(u.단계,u.색)+'</div>'+
+    '<div><h2>'+esc(모둠?u.이름:'우리 반')+' 여행자</h2>'+
+    '<span class="rank">'+STAGE[u.단계].e+' '+STAGE[u.단계].n+'</span>'+
+    '<div class="cnt">탐방한 도시 <b class="num">'+u.아이템수+'</b> / '+st.목표도시수+' 곳'+
+    (u.단계<5?' · 다음 단계까지 '+(5-u.아이템수%5)+'곳':' · 최고 단계!')+'</div></div></div>'+
+    '<div class="grid">'+items+'</div>';
+
+  el.querySelectorAll('[data-t]').forEach(function(b){
+    b.onclick=function(){S.sel=Number(b.dataset.t);renderBag()}});
+  el.querySelectorAll('[data-c]').forEach(function(b){
+    b.onclick=function(){showCity(cityBy[b.dataset.c])}});
+}
+
+/* ═══ 길 정하기 ═══ */
+function renderCourse(){
+  var el=document.getElementById('v-course');
+  if(S.lastErr)return problem(el,S.lastErr);
+  if(!S.state)return el.innerHTML='<p class="empty">불러오는 중…</p>';
+  var st=S.state,모둠=st.참여단위==='모둠';
+  // 학생이 들어오면 자기 모둠부터 보여 준다
+  if(S.me&&!S.token){
+    var mi=st.단위목록.findIndex(function(u){return u.이름===S.me.단위});
+    if(mi>=0)S.sel=mi;
+  }
+  if(S.sel>=st.단위목록.length)S.sel=0;
+  var unit=st.단위목록[S.sel];
+  if(!unit)return el.innerHTML='<p class="empty">아직 출발 전이에요.</p>';
+
+  var 권한=!!S.token||(S.me&&S.me.단위===unit.이름);
+  el.innerHTML='<p class="empty">불러오는 중…</p>';
+  call('path.candidates',{단위:unit.이름}).then(function(d){draw(d)})
+    .catch(function(e){problem(el,e,renderCourse)});
+
+  function draw(d){
+    var by=String(d.정한사람||'');
+    var 내가정함=!!(S.me&&by===String(S.me.번호));
+    // 누가 정해 두면 그 구간은 잠긴다. 선생님과 정한 본인만 바꿀 수 있다.
+    var 잠김=!!(by&&by!=='자동'&&by!=='시작');
+    var 고를수있음=권한&&(!잠김||S.token||내가정함);
+    var tabs=모둠?'<div class="tabs">'+st.단위목록.map(function(x,i){
+      return '<button data-t="'+i+'"'+(i===S.sel?' class="on"':'')+'>'+esc(x.이름)+'</button>';
+    }).join('')+'</div>':'';
+
+    el.innerHTML=tabs+
+      '<h1>다음에 어디로 갈까요? 🧭</h1>'+
+      '<p class="sub">'+esc(d.현재도시)+'에서 갈 수 있는 도시예요. 고르면 그 도시로 향합니다.</p>'+
+      (권한?'':'<div class="note">지금은 보기만 할 수 있어요. '+
+        (모둠?'우리 모둠 학생이나 선생님만 정할 수 있습니다.':'선생님만 정할 수 있습니다.')+'</div>')+
+      (잠김?'<div class="note" style="background:#FFF0EC;border-color:#FFC9BE">'+
+        '🔒 <b>'+esc(d.정한이름)+'</b>님이 이미 <b>'+esc(d.다음도시)+'</b>'+josa(d.다음도시,'로')+
+        ' 정했어요. '+
+        (내가정함?'다시 고르면 바꿀 수 있어요.':
+          esc(d.다음도시)+'에 도착하면 다음 길을 정할 수 있어요.')+
+        (S.token?' 선생님은 지금 바꿀 수 있습니다.':'')+'</div>':'')+
+      '<div class="row" style="margin-bottom:16px">'+
+        '<span class="pill" style="background:var(--peach)">지금 '+esc(d.현재도시)+'</span>'+
+        (d.다음도시?'<span class="pill" style="background:var(--mint)">→ '+esc(d.다음도시)+
+          ' 까지 '+d.다음까지+'km</span>':'')+
+        '<span class="pill">탐방 '+d.방문.length+'곳</span></div>'+
+      '<div class="cands">'+d.후보.map(function(c,i){
+        var on=c.n===d.다음도시;
+        return '<button class="cand'+(on?' on':'')+(잠김&&!고를수있음?' locked':'')+'"'+
+          (고를수있음?' data-p="'+i+'"':' disabled')+'>'+
+          icon(c.icon)+'<div class="cn">'+esc(c.n)+'</div>'+
+          '<div class="ck">'+c.km+'km</div>'+
+          '<div class="cr">'+esc(c.r)+'</div></button>';
+      }).join('')+'</div>'+
+      '<h2>지나온 길</h2><div class="row">'+
+      d.방문.map(function(n,i){
+        return '<span class="pill">'+(i+1)+'. '+esc(n)+'</span>';
+      }).join('')+'</div>';
+
+    el.querySelectorAll('[data-t]').forEach(function(b){
+      b.onclick=function(){S.sel=Number(b.dataset.t);renderCourse()}});
+    el.querySelectorAll('[data-p]').forEach(function(b){
+      b.onclick=function(){
+        var c=d.후보[Number(b.dataset.p)];
+        call('path.setNext',{단위:unit.이름,도시명:c.n,token:S.token||S.stok}).then(function(r){
+          if(r.실패)return toast(r.실패);
+          toast(c.n+josa(c.n,'로')+' 향합니다! '+c.km+'km 남았어요.');
+          refresh();renderCourse();
+        }).catch(function(e){toast(e.message)});
+      };
+    });
+  }
+}
+
+function hero(stage,color){
+  var p='';
+  if(stage>=1)p+='<path d="M20 25h24M25 25c0-6 3-8 7-8s7 2 7 8" stroke="'+color+'" stroke-width="3"/>';
+  if(stage>=2)p+='<path d="M23 42c-3 11-4 21-3 30h24c1-9 0-19-3-30" stroke="#FF7A6B" stroke-width="3"/>';
+  if(stage>=3)p+='<path d="M52 28v40" stroke="#9B8CFA" stroke-width="3"/>';
+  if(stage>=4)p+='<rect x="5" y="40" width="15" height="20" rx="6" stroke="#5FC48D" stroke-width="3"/>'+
+    '<path d="M20 46h5" stroke="#5FC48D" stroke-width="3"/>';
+  if(stage>=5)p+='<path d="M12 22V5M12 6h13l-3 4.5 3 4.5H12" stroke="#FFC542" stroke-width="3"/>';
+  return '<svg viewBox="0 0 64 78" style="width:100%;fill:none;stroke-width:3.4;stroke-linecap:round;'+
+    'stroke-linejoin:round;stroke:#26384D">'+
+    '<circle cx="32" cy="32" r="9"/><circle cx="29" cy="31" r="1.4" fill="#26384D"/>'+
+    '<circle cx="35.5" cy="31" r="1.4" fill="#26384D"/>'+
+    '<path d="M30 35.5c1.3 1.2 2.7 1.2 4 0"/>'+
+    '<path d="M32 41v16M32 46l-8 6M32 46l8 6M32 57l-6 15M32 57l6 15"/>'+
+    '<rect x="37" y="42" width="12" height="15" rx="5"/>'+p+'</svg>';
+}
+
+/* ═══ 환산표 ═══ */
+function renderTable(){
+  var el=document.getElementById('v-table');
+  if(S.lastErr)return problem(el,S.lastErr);
+  if(!S.table)return el.innerHTML='<p class="empty">불러오는 중…</p>';
+  var t=S.table;
+  var rows=t.활동.filter(function(a){return a.상한>0}).map(function(a){
+    var cls=a.출처.indexOf('AI')>=0?'ai':(a.출처.indexOf('수정')>=0?'edit':'');
+    return '<tr><td><b>'+esc(a.활동명)+'</b></td><td><span class="tag">'+esc(a.유형)+'</span></td>'+
+      '<td class="n num">'+fx(a.MET,1)+'</td><td>'+esc(a.단위)+'</td>'+
+      '<td class="n num" style="color:var(--coral);font-weight:900">'+fx(a.단위당km,2)+'</td>'+
+      '<td class="n num">'+a.상한.toLocaleString()+'</td>'+
+      '<td><span class="tag '+cls+'">'+esc(a.출처)+'</span></td></tr>';
+  }).join('');
+  el.innerHTML='<h1>환산표 📏</h1>'+
+    '<p class="sub">무엇을 얼마나 하면 몇 km를 가는지 모두 공개해요.</p>'+
+    (t.활동소스==='시트'?'<div class="note">☁️ 이 표는 구글 시트에서 가져온 것이에요'+
+      (t.마지막동기화?' ('+esc(t.마지막동기화)+')':'')+'. 고치려면 그 시트를 고쳐 주세요.</div>':'')+
+    '<div class="note">걷기 1시간이 4km가 되도록 맞췄어요. 줄넘기는 걷기보다 세 배 넘게 힘들어서 '+
+    '거리도 그만큼 많이 줍니다. 한 사람이 하루에 갈 수 있는 거리는 최대 <b>'+t.총상한+'km</b>예요.</div>'+
+    '<div class="gridwrap"><table><thead><tr><th>활동</th><th>종류</th><th class="n">MET</th>'+
+    '<th>단위</th><th class="n">단위당 km</th><th class="n">하루 최대</th><th>출처</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table></div>';
+}
+</script>
+<script>
+/* ═══ 학생 화면 ═══ */
+function renderMe(){
+  var el=document.getElementById('v-me');
+  if(S.lastErr)return problem(el,S.lastErr);
+  if(!S.state)return el.innerHTML='<p class="empty">불러오는 중…</p>';
+  if(!S.stok)return meLogin(el);
+  if(!S.me){
+    el.innerHTML='<p class="empty">불러오는 중…</p>';
+    return call('me',{token:S.stok}).then(function(d){S.me=d;renderMe()})
+      .catch(function(e){
+        S.stok=null;try{localStorage.removeItem(SKEY)}catch(x){}
+        meLogin(el);
+      });
+  }
+  meHome(el);
+}
+
+function meLogin(el){
+  var st=S.state||{};
+  el.innerHTML='<div class="card" style="max-width:420px;margin:5vh auto;text-align:center">'+
+    '<div style="font-size:50px">🧒</div><h1>학생 로그인</h1>'+
+    '<p class="sub">학년, 반, 번호를 넣어 주세요.</p>'+
+    '<div class="row" style="gap:10px">'+
+      '<div class="field" style="flex:1"><label>학년</label>'+
+        '<input type="number" id="m_g" min="1" max="6" value="'+(st.학년||4)+'" style="text-align:center"></div>'+
+      '<div class="field" style="flex:1"><label>반</label>'+
+        '<input type="number" id="m_c" min="1" max="20" value="'+(st.반||1)+'" style="text-align:center"></div>'+
+      '<div class="field" style="flex:1"><label>번호</label>'+
+        '<input type="number" id="m_n" min="1" max="50" placeholder="?" style="text-align:center"></div>'+
+    '</div>'+
+    '<button class="btn go" id="m_go" style="width:100%">들어가기</button>'+
+    '<p id="m_e" style="color:var(--coral);font-weight:800;font-size:16px;margin-top:12px"></p></div>';
+  var n=document.getElementById('m_n');n.focus();
+  function go(){
+    call('student.auth',{학년:Number(document.getElementById('m_g').value),
+      반:Number(document.getElementById('m_c').value),번호:Number(n.value)})
+    .then(function(d){
+      S.stok=d.token;try{localStorage.setItem(SKEY,d.token)}catch(e){}
+      S.me=null;toast(d.별명+'님 반가워요!');renderMe();
+    }).catch(function(e){document.getElementById('m_e').textContent=e.message});
+  }
+  document.getElementById('m_go').onclick=go;
+  n.onkeydown=function(e){if(e.key==='Enter')go()};
+}
+
+function meHome(el){
+  var me=S.me,st=S.state;
+  var unit=st.단위목록.filter(function(u){return u.이름===me.단위})[0]||{};
+  var acts=S.table.활동.filter(function(a){return a.상한>0});
+  var 허용=String(me.활동목록||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
+  var 추천=String(me.추천활동||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
+  var mine=acts.filter(function(a){return !허용.length||허용.indexOf(a.활동명)>=0});
+  var data={};Object.keys(me.오늘활동||{}).forEach(function(k){data[k]=me.오늘활동[k]});
+
+  function today(){
+    var km=0,cap=S.table.총상한;
+    mine.forEach(function(a){
+      var q=Number(data[a.활동명])||0;if(q<=0)return;
+      km+=a.단위당km*(Math.min(q,a.상한)/a.단위크기);
+    });
+    return Math.min(km,cap);
+  }
+
+  el.innerHTML=
+    '<div class="mecard" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">'+
+      '<div style="font-size:46px">🧒</div>'+
+      '<div style="flex:1;min-width:180px"><h1 style="margin:0">'+esc(me.별명)+'</h1>'+
+      '<div style="color:var(--ink2);font-weight:800;font-size:17px">'+st.학년+'학년 '+st.반+'반 '+
+      me.번호+'번 · '+esc(me.단위)+'</div></div>'+
+      '<div style="text-align:right"><div style="color:var(--ink2);font-weight:800;font-size:15px">'+
+      '내가 모은 거리</div><div class="num" style="font-size:38px;font-weight:900">'+
+      fx(me.내누적)+'<span style="font-size:19px;color:var(--ink2)">km</span></div></div>'+
+      '<button class="btn ghost" id="m_out">나가기</button></div>'+
+
+    (me.체력카드?'<div class="mecard" style="border-color:var(--sun)">'+
+      '<div style="font-weight:900;font-size:21px">'+esc(me.체력카드.잘하는점)+'</div>'+
+      '<div style="color:var(--ink2);font-weight:800;font-size:15px;margin-top:12px">키우면 좋은 것</div>'+
+      '<div style="font-size:18px;font-weight:700">'+esc(me.체력카드.키우면좋은점)+'</div>'+
+      '<div class="row" style="margin-top:12px">'+
+      (me.체력카드.추천||[]).map(function(r){
+        return '<span class="pill" style="background:var(--peach)">⭐ '+esc(r.활동)+' '+esc(r.분량)+'</span>';
+      }).join('')+'</div></div>':'')+
+
+    '<div class="mecard"><div class="row" style="margin-bottom:14px">'+
+      '<h2 style="margin:0">오늘 내가 한 활동</h2><div style="flex:1"></div>'+
+      '<span class="pill" id="m_sum" style="background:var(--mint)"></span></div>'+
+      (me.입력허용?'':'<div class="note">지금은 선생님이 대신 입력하고 있어요. 보기만 할 수 있습니다.</div>')+
+      '<div class="acts">'+mine.map(function(a){
+        var r=추천.indexOf(a.활동명)>=0;
+        return '<div class="act'+(r?' rec':'')+'"><div class="an">'+(r?'⭐ ':'')+esc(a.활동명)+'</div>'+
+          '<div class="au">'+esc(a.단위)+' 단위 · 하루 최대 '+a.상한.toLocaleString()+'</div>'+
+          '<input type="number" min="0" data-a="'+esc(a.활동명)+'" value="'+
+          (data[a.활동명]==null?'':data[a.활동명])+'"'+(me.입력허용?'':' disabled')+'></div>';
+      }).join('')+'</div>'+
+      (me.입력허용?'<div class="row end" style="margin-top:16px">'+
+        '<button class="btn go" id="m_save">저장</button></div>':'')+
+    '</div>'+
+
+    '<div class="mecard"><div class="row"><h2 style="margin:0">'+esc(me.단위)+'</h2>'+
+      '<div style="flex:1"></div>'+
+      '<a class="btn ghost" href="#/course">🧭 길 정하기</a></div>'+
+      '<div style="font-size:19px;font-weight:800;margin-top:10px">'+
+      esc(unit.현재도시||'출발 전')+
+      (unit.다음도시?' → <b style="color:var(--coral)">'+esc(unit.다음도시)+'</b> 까지 '+
+        fx(unit.다음까지)+'km':'')+'</div>'+
+      '<div class="prog"><i style="width:'+Math.min(100,(unit.아이템수||0)/st.목표도시수*100)+
+        '%;background:'+(unit.색||'#FFC542')+'"></i></div>'+
+      '<div class="subrow"><span>탐방 '+(unit.아이템수||0)+'곳</span>'+
+      '<span>목표 '+st.목표도시수+'곳</span></div></div>';
+
+  function upd(){document.getElementById('m_sum').textContent='오늘 '+fx(today())+'km'}
+  upd();
+  el.querySelectorAll('input[data-a]').forEach(function(i){
+    i.oninput=function(){
+      var v=i.value===''?null:Number(i.value);
+      if(v==null)delete data[i.dataset.a];else data[i.dataset.a]=v;
+      var a=mine.filter(function(x){return x.활동명===i.dataset.a})[0];
+      i.classList.toggle('over',!!(a&&v>a.상한));
+      upd();
+    };
+  });
+  document.getElementById('m_out').onclick=function(){
+    S.stok=null;S.me=null;try{localStorage.removeItem(SKEY)}catch(e){}
+    renderMe();
+  };
+  var sv=document.getElementById('m_save');
+  if(sv)sv.onclick=function(){
+    sv.disabled=true;sv.textContent='저장 중…';
+    call('me.save',{token:S.stok,활동:data}).then(function(r){
+      sv.disabled=false;sv.textContent='저장';
+      if(r.실패)return toast(r.실패);
+      toast('오늘 '+fx(r.오늘거리)+'km 저장했어요!'+(r.총상한도달?' 오늘은 충분히 했어요.':''));
+      S.me=null;refresh();
+    }).catch(function(e){sv.disabled=false;sv.textContent='저장';toast(e.message)});
+  };
+}
+
+/* ═══ 교사 화면 ═══ */
+function renderTeacher(hash){
+  var el=document.getElementById('v-teacher');
+  var sub=hash.split('/')[2]||'home';
+  if(S.lastErr)return problem(el,S.lastErr);
+  if(!S.table)return el.innerHTML='<p class="empty">불러오는 중…</p>';
+  if(!S.token)return login(el);
+  if(!S.config){
+    el.innerHTML='<p class="empty">불러오는 중…</p>';
+    return call('config',{}).then(function(d){S.config=d;renderTeacher(hash)})
+      .catch(function(e){
+        if(e.code==='UNAUTHORIZED'){S.token=null;try{localStorage.removeItem(TKEY)}catch(x){};login(el)}
+        else problem(el,e,function(){S.config=null;renderTeacher(hash)});
+      });
+  }
+  ({home:tHome,setup:tSetup,students:tStudents,input:tInput,events:tEvents,
+    paps:tPaps,cards:tCards,reset:tReset,source:tSource,ai:tAi}[sub]||tHome)(el);
+}
+
+function login(el){
+  el.innerHTML='<div class="card" style="max-width:360px;margin:7vh auto;text-align:center">'+
+    '<div style="font-size:46px">🔑</div><h1>선생님 로그인</h1>'+
+    '<p class="sub">네 자리 PIN을 넣어 주세요. 처음이면 그 번호가 그대로 등록됩니다.</p>'+
+    '<input type="password" id="pin" inputmode="numeric" maxlength="4" placeholder="••••" '+
+    'style="text-align:center;font-size:30px;letter-spacing:.45em;margin-bottom:14px">'+
+    '<button class="btn" id="go" style="width:100%">들어가기</button>'+
+    '<p id="er" style="color:var(--coral);font-weight:800;font-size:14px;margin-top:12px"></p></div>';
+  var inp=document.getElementById('pin');inp.focus();
+  function go(){
+    call('auth',{pin:inp.value}).then(function(d){
+      S.token=d.token;try{localStorage.setItem(TKEY,d.token)}catch(e){}
+      queueFlush();S.config=null;renderTeacher('/teacher/home');
+    }).catch(function(e){document.getElementById('er').textContent=e.message});
+  }
+  document.getElementById('go').onclick=go;
+  inp.onkeydown=function(e){if(e.key==='Enter')go()};
+}
+
+function tHome(el){
+  var c=S.config.설정,st=S.state||{};
+  var menu=[
+    ['setup','⚙️','세팅 마법사','반으로 갈지 모둠으로 갈지 정하고 배율을 계산해요'],
+    ['students','🧒','학생 명단','번호, 별명, 모둠, 활동 목록을 정해요'],
+    ['input','✏️','기록 입력','오늘 활동을 한 번에 넣어요'],
+    ['events','✨','이벤트','도착한 지역 이벤트를 켜요'],
+    ['paps','🏃','PAPS 입력','등급을 넣으면 추천 활동으로 바꿔 줘요'],
+    ['cards','🎫','체력 카드','학생별 카드를 만들어 인쇄해요'],
+    ['reset','🔄','모둠 다시 시작','모둠 하나만 새 도시에서 다시 출발시켜요'],
+    ['source','📄','명단·운동 목록 방식','앱에서 직접 고칠지, 구글 시트에서 가져올지 정해요'],
+    ['ai','🤖','AI 도우미','이벤트 문구와 체력 카드를 AI가 써 주게 해요']
+  ].map(function(x){
+    return '<a class="card" href="#/teacher/'+x[0]+'" style="display:block;margin:0">'+
+      '<div style="font-size:30px">'+x[1]+'</div>'+
+      '<h2 style="margin:6px 0 2px;font-size:18px">'+x[2]+'</h2>'+
+      '<div style="color:var(--ink2);font-size:14px;font-weight:600">'+x[3]+'</div></a>';
+  }).join('');
+  var top=(st.단위목록||[]).map(function(u){
+    return '<span class="pill" style="border-color:'+u.색+'">'+esc(u.이름)+' '+fx(u.진행거리)+'km</span>';
+  }).join(' ');
+  el.innerHTML='<h1>'+esc(c.학급명)+'</h1>'+
+    '<p class="sub">'+c.학년+'학년 '+c.반+'반 · '+c.인원+'명 · '+esc(c.참여단위)+' 단위 · 배율 '+fx(c.배율,2)+
+    ' · 목표 '+c.목표도시수+'곳'+(c.학생입력허용?' · 학생 입력 켜짐':'')+'</p>'+
+    (top?'<div class="row" style="margin-bottom:18px">'+top+'</div>':'')+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">'+menu+'</div>'+
+    '<div class="row" style="margin-top:22px"><button class="btn ghost" id="out">로그아웃</button></div>';
+  document.getElementById('out').onclick=function(){
+    S.token=null;S.config=null;try{localStorage.removeItem(TKEY)}catch(e){}
+    renderTeacher('/teacher');
+  };
+}
+
+/* ── 세팅 마법사 ── */
+function tSetup(el){
+  var c=S.config.설정;
+  var P={'3-4':{가볍게:2.1,보통:3.0,활발:4.2},'5-6':{가볍게:2.8,보통:4.0,활발:5.6}};
+  var v={학급명:c.학급명||'우리 반',학년:c.학년||4,반:c.반||1,학년군:c.학년군||'3-4',인원:c.인원||25,
+    참여단위:c.참여단위||'반',모둠수:c.모둠수||5,목표도시수:c.목표도시수||30,
+    학생입력허용:!!c.학생입력허용,
+    시작일:c.시작일||new Date().toISOString().slice(0,10),
+    운영일수:c.운영일수||80,활동량프리셋:c.활동량프리셋||'보통'};
+  var 원래단위=v.참여단위, 원래모둠수=v.모둠수;
+  v.모둠재배정=false;
+
+  el.innerHTML='<h1>세팅 마법사 ⚙️</h1>'+
+    '<p class="sub">고르는 대로 오른쪽 결과가 바로 바뀌어요.</p>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" id="wrap">'+
+    '<div class="card">'+
+      '<div class="field"><label>학급 이름</label><input type="text" id="f_name" value="'+esc(v.학급명)+'"></div>'+
+      '<div class="row"><div class="field" style="flex:1"><label>학년 (학생 로그인용)</label>'+
+        '<input type="number" id="f_yr" min="1" max="6" value="'+v.학년+'"></div>'+
+      '<div class="field" style="flex:1"><label>반</label>'+
+        '<input type="number" id="f_cl" min="1" max="20" value="'+v.반+'"></div></div>'+
+      '<div class="field"><label>학년군 (환산 기준)</label><div class="choice" id="f_grade">'+
+        '<button data-v="3-4">3~4학년</button><button data-v="5-6">5~6학년</button></div></div>'+
+      '<div class="field"><label>누가 함께 갈까요?</label><div class="choice" id="f_unit">'+
+        '<button data-v="반">🏫 반 전체가 하나로</button><button data-v="모둠">👥 모둠끼리 따로</button>'+
+        '</div></div>'+
+      '<div class="field" id="grpwrap"><label>모둠 수</label>'+
+        '<input type="number" id="f_grp" value="'+v.모둠수+'" min="2" max="8">'+
+        '<div id="reassign" style="margin-top:10px"></div></div>'+
+      '<div class="field"><label>학급 인원</label><input type="number" id="f_size" value="'+v.인원+'" min="1" max="40"></div>'+
+      '<div class="field"><label>시작일</label><input type="date" id="f_start" value="'+v.시작일+'"></div>'+
+      '<div class="field"><label>운영일수 (수업일)</label><input type="number" id="f_days" value="'+v.운영일수+'" min="5" max="200"></div>'+
+      '<div class="field"><label>탐방할 도시 수</label>'+
+        '<input type="number" id="f_goal" value="'+v.목표도시수+'" min="5" max="90"></div>'+
+      '<div class="field"><label>학생이 직접 기록을 넣을 수 있게 할까요?</label>'+
+        '<div class="choice" id="f_self"><button data-v="0">선생님이 입력</button>'+
+        '<button data-v="1">학생도 입력</button></div></div>'+
+      '<div class="field"><label>학생들 활동량</label><div class="choice" id="f_level">'+
+        '<button data-v="가볍게">가볍게</button><button data-v="보통">보통</button><button data-v="활발">활발</button>'+
+        '</div></div></div>'+
+    '<div class="card" id="sim"></div></div>'+
+    '<div class="row end" style="margin-top:16px"><a class="btn ghost" href="#/teacher">돌아가기</a>'+
+    '<button class="btn go" id="save">이 설정으로 확정</button></div>';
+
+  function paint(){
+    [['f_grade','학년군'],['f_level','활동량프리셋'],['f_unit','참여단위']].forEach(function(p){
+      el.querySelectorAll('#'+p[0]+' button').forEach(function(b){
+        b.classList.toggle('on',b.dataset.v===v[p[1]])});
+    });
+    el.querySelectorAll('#f_self button').forEach(function(b){
+      b.classList.toggle('on',(b.dataset.v==='1')===!!v.학생입력허용)});
+    document.getElementById('grpwrap').style.display=v.참여단위==='모둠'?'':'none';
+    var ra=document.getElementById('reassign');
+    if(ra){
+      if(v.참여단위==='모둠'&&v.모둠수!==원래모둠수){
+        ra.innerHTML='<button class="gchip'+(v.모둠재배정?' on':'')+'" id="f_ra" style="width:auto;'+
+          'padding:0 18px'+(v.모둠재배정?';background:var(--grass);color:#fff':'')+'">'+
+          (v.모둠재배정?'☑':'☐')+' 학생을 '+v.모둠수+'개 모둠으로 다시 나누기</button>';
+        document.getElementById('f_ra').onclick=function(){v.모둠재배정=!v.모둠재배정;paint()};
+      } else ra.innerHTML='';
+    }
+
+    var 모둠=v.참여단위==='모둠';
+    var 예상=P[v.학년군][v.활동량프리셋];
+    var 기준인원=모둠?(v.인원/Math.max(1,v.모둠수)):v.인원;
+    var 목표거리=v.목표도시수*36;
+    var 배율=Math.max(.01,Math.round(목표거리/(예상*기준인원*v.운영일수)*100)/100);
+    var 하루=Math.round(예상*기준인원*배율*10)/10;
+    var end=new Date(v.시작일);end.setDate(end.getDate()+Math.ceil(v.운영일수*7/5));
+    var 인천=하루>0?Math.ceil(40/하루):0;
+
+    document.getElementById('sim').innerHTML=
+      '<div style="font-size:38px;text-align:center">'+(모둠?'👥':'🏫')+'</div>'+
+      '<div style="text-align:center;font-weight:800;color:var(--ink2);font-size:14px">'+
+      (모둠?v.모둠수+'개 모둠이 각자 한 바퀴':'반 전체가 함께 한 바퀴')+'</div>'+
+      '<div style="font-size:52px;font-weight:900;text-align:center;letter-spacing:-.03em" class="num">'+
+      fx(배율,2)+'</div>'+
+      '<div style="text-align:center;color:var(--ink2);font-weight:800;font-size:14px;margin-bottom:16px">배율</div>'+
+      '<table><tbody>'+
+      '<tr><td>'+(모둠?'모둠당 하루':'우리 반 하루')+'</td><td class="n num" style="color:var(--coral);font-weight:900">'+fx(하루)+' km</td></tr>'+
+      (모둠?'<tr><td>모둠 평균 인원</td><td class="n num">'+fx(기준인원,1)+'명</td></tr>':'')+
+      '<tr><td>탐방할 도시</td><td class="n num">'+v.목표도시수+'곳 (약 '+목표거리+'km)</td></tr>'+
+      '<tr><td>도시 하나에</td><td class="n num">'+fx(36/하루,1)+'일</td></tr>'+
+      '<tr><td>다 돌면</td><td class="n">'+end.toISOString().slice(0,10)+'</td></tr>'+
+      '</tbody></table>'+
+      '<div class="note" style="margin-top:16px">시작 도시는 <b>무작위</b>로 정해지고, '+
+      '다음에 어디로 갈지는 '+(모둠?'<b>모둠이</b>':'<b>선생님이</b>')+' 정합니다. '+
+      '전국 100개 도시 중에서 골라요.'+
+      (모둠?'<br><br>모둠 인원이 달라도 <b>불리하지 않게</b> 인원 보정을 넣어요.':'')+
+      (v.참여단위!==원래단위?'<br><br><b>⚠ 단위를 바꾸면 지금까지의 경로가 새로 시작됩니다.</b>':'')+
+      (v.참여단위==='모둠'&&v.모둠수!==원래모둠수?
+        '<br><br><b>모둠 수를 '+원래모둠수+'개에서 '+v.모둠수+'개로 바꿉니다.</b> '+
+        (v.모둠재배정?'학생을 번호 순으로 다시 나눕니다.'
+                    :'학생 배정은 그대로 둡니다. 빈 모둠이 생기면 학생 명단에서 배정해 주세요.')+
+        ' 남는 모둠의 길만 없어지고 나머지는 그대로 갑니다.':'')+
+      '</div>';
+  }
+  [['f_grade','학년군'],['f_level','활동량프리셋'],['f_unit','참여단위']].forEach(function(p){
+    el.querySelectorAll('#'+p[0]+' button').forEach(function(b){
+      b.onclick=function(){v[p[1]]=b.dataset.v;paint()}});
+  });
+  el.querySelectorAll('#f_self button').forEach(function(b){
+    b.onclick=function(){v.학생입력허용=(b.dataset.v==='1');paint()}});
+  [['name','학급명',0],['yr','학년',1],['cl','반',1],['size','인원',1],['start','시작일',0],
+   ['days','운영일수',1],['grp','모둠수',1],['goal','목표도시수',1]]
+    .forEach(function(k){
+      var e=document.getElementById('f_'+k[0]);
+      if(e)e.oninput=function(ev){v[k[1]]=k[2]?Number(ev.target.value)||1:ev.target.value;paint()};
+    });
+  paint();
+
+  document.getElementById('save').onclick=function(){
+    var p={};for(var k in v)p[k]=v[k];
+    p.단위변경=(v.참여단위!==원래단위);
+    call('setup.save',p).then(function(d){
+      var 빈모둠=Object.keys(d.인원별||{}).length?
+        (d.단위||[]).filter(function(u){return !(d.인원별[u])}):[];
+      if(빈모둠.length)
+        toast('학생이 없는 모둠이 있어요: '+빈모둠.join(', ')+'. 학생 명단에서 배정해 주세요.');
+      else
+        toast('배율 '+fx(d.배율,2)+' · '+d.참여단위+' 단위로 정했어요. 하루 '+fx(d.하루전진)+'km씩 갑니다!');
+      S.config=null;S.sel=0;refresh();location.hash='#/teacher';
+    }).catch(function(e){toast(e.message)});
+  };
+}
+
+/* ── 학생 명단 ── */
+function tStudents(el){
+  var list=S.config.학생.map(function(s){return {번호:s.번호,별명:s.별명,모둠:s.모둠||'',
+    활동목록:s.활동목록||'',개별상한:s.개별상한||'',중점관리:!!s.중점관리}});
+  if(!list.length)list=[{번호:1,별명:'',모둠:'1모둠',활동목록:'',개별상한:'',중점관리:false}];
+  var 모둠수=Math.max(2,Math.min(8,Number(S.config.설정.모둠수)||5));
+  var COLORS=['#FF7A6B','#5FC48D','#4DA6FF','#FFC542','#9B8CFA','#FF8FC7','#3FC7C7','#F0883E'];
+  var acts=S.table.활동.filter(function(a){return a.상한>0}).map(function(a){return a.활동명});
+  var 자세히=false;
+
+  function draw(){
+    var 집계={};
+    list.forEach(function(s){var g=s.모둠||'없음';집계[g]=(집계[g]||0)+1});
+    var sum=Object.keys(집계).sort().map(function(g){
+      var i=Number(String(g)[0])-1;
+      return '<span style="background:'+(COLORS[i]||'#8FA6BC')+'">'+esc(g)+' '+집계[g]+'명</span>';
+    }).join('');
+
+    var 시트모드=S.config.설정.학생소스==='시트';
+    el.innerHTML='<h1>학생 이름과 모둠 🧒</h1>'+
+      '<p class="sub">이름을 쓰고 모둠 번호를 눌러 주세요. 실명 대신 별명을 씁니다.</p>'+
+      (시트모드?'<div class="note">☁️ 이 명단은 구글 시트에서 가져온 것이에요'+
+        (S.config.설정.학생동기화?' ('+esc(S.config.설정.학생동기화)+')':'')+
+        '. 고치려면 그 시트를 고치고 <b>명단·운동 목록 방식</b>에서 다시 가져와 주세요.</div>':'')+
+      '<div class="gsum">'+sum+'</div>'+
+      '<div class="row" style="margin-bottom:16px">'+
+        (시트모드?'<a class="btn ghost" href="#/teacher/source">☁️ 시트에서 다시 가져오기</a>'
+                 :'<button class="btn ghost" id="add">＋ 학생 추가</button>'+
+                  '<button class="btn ghost" id="auto">🎲 모둠 자동 배정</button>')+
+        '<button class="btn ghost" id="adv">'+(자세히?'✓ ':'')+'자세한 설정</button>'+
+        '<div style="flex:1"></div>'+
+        '<a class="btn ghost" href="#/teacher">돌아가기</a>'+
+        (시트모드?'':'<button class="btn go" id="sv">저장</button>')+'</div>'+
+      '<div class="slist" id="sl"></div>'+
+      '<datalist id="al">'+acts.map(function(a){return '<option value="'+esc(a)+'">'}).join('')+'</datalist>';
+
+    document.getElementById('sl').innerHTML=list.map(function(s,i){
+      var chips='';
+      for(var g=1;g<=모둠수;g++){
+        var on=s.모둠===(g+'모둠');
+        chips+='<button class="gchip'+(on?' on':'')+'" data-i="'+i+'" data-g="'+g+'"'+
+          (시트모드?' disabled':'')+
+          (on?' style="background:'+COLORS[g-1]+';box-shadow:0 3px 0 rgba(0,0,0,.16)"':'')+'>'+g+'</button>';
+      }
+      return '<div class="srow'+(자세히?' open':'')+'">'+
+        '<div class="no">'+s.번호+'</div>'+
+        '<div class="nick"><input type="text" data-i="'+i+'" data-k="별명" value="'+esc(s.별명)+
+          '" placeholder="별명"'+(시트모드?' disabled':'')+'></div>'+
+        '<div class="gchips">'+chips+'</div>'+
+        (시트모드?'':'<button class="del" data-d="'+i+'" title="지우기">×</button>')+
+        '<div class="adv">'+
+          '<div><label>이 학생만 쓰는 활동 (비우면 전체)</label>'+
+            '<input type="text" list="al" data-i="'+i+'" data-k="활동목록" value="'+esc(s.활동목록)+
+            '" placeholder="예) 휠체어 이동, 앉아서 상체 운동"></div>'+
+          '<div style="max-width:220px"><label>개별 하루 상한</label>'+
+            '<input type="text" data-i="'+i+'" data-k="개별상한" value="'+esc(s.개별상한)+
+            '" placeholder="예) 줄넘기:300"></div>'+
+          '<div style="max-width:150px"><label>중점관리</label>'+
+            '<button class="gchip'+(s.중점관리?' on':'')+'" data-i="'+i+'" data-k="중점관리"'+
+            (s.중점관리?' style="background:#9B8CFA"':'')+'>'+(s.중점관리?'✓':'—')+'</button></div>'+
+        '</div></div>';
+    }).join('');
+
+    el.querySelectorAll('#sl input').forEach(function(inp){
+      inp.oninput=function(){list[Number(inp.dataset.i)][inp.dataset.k]=inp.value};
+    });
+    el.querySelectorAll('.gchip[data-g]').forEach(function(b){
+      b.onclick=function(){
+        var i=Number(b.dataset.i),g=b.dataset.g+'모둠';
+        list[i].모둠=(list[i].모둠===g?'':g);draw();
+      };
+    });
+    el.querySelectorAll('.gchip[data-k="중점관리"]').forEach(function(b){
+      b.onclick=function(){var i=Number(b.dataset.i);list[i].중점관리=!list[i].중점관리;draw()};
+    });
+    el.querySelectorAll('[data-d]').forEach(function(b){
+      b.onclick=function(){list.splice(Number(b.dataset.d),1);draw()}});
+
+    var addBtn=document.getElementById('add');
+    if(addBtn)addBtn.onclick=function(){
+      var m=list.reduce(function(a,s){return Math.max(a,Number(s.번호)||0)},0);
+      list.push({번호:m+1,별명:'',모둠:'',활동목록:'',개별상한:'',중점관리:false});draw();
+    };
+    var autoBtn=document.getElementById('auto');
+    if(autoBtn)autoBtn.onclick=function(){
+      list.forEach(function(s,i){s.모둠=((i%모둠수)+1)+'모둠'});
+      draw();toast(모둠수+'개 모둠으로 번갈아 나눴어요.');
+    };
+    document.getElementById('adv').onclick=function(){자세히=!자세히;draw()};
+    var svBtn=document.getElementById('sv');
+    if(svBtn)svBtn.onclick=function(){
+      var 빈칸=list.filter(function(s){return !String(s.별명).trim()});
+      if(빈칸.length)return toast('이름이 비어 있는 학생이 '+빈칸.length+'명 있어요.');
+      // 번호는 기록과 연결된 열쇠다. 저장할 때 절대 다시 매기지 않는다.
+      var rows=list.map(function(s){return {번호:s.번호,별명:s.별명,모둠:s.모둠,
+        활동목록:s.활동목록,개별상한:s.개별상한,중점관리:s.중점관리}});
+      call('students.save',{rows:rows}).then(function(d){
+        toast(d.인원+'명 저장했어요.');S.config=null;S.sel=0;refresh();location.hash='#/teacher';
+      }).catch(function(e){toast(e.message)});
+    };
+  }
+  draw();
+}
+
+/* ── 기록 입력 ── */
+function tInput(el){
+  var date=new Date().toISOString().slice(0,10);
+  var acts=S.table.활동.filter(function(a){return a.상한>0});
+  var 모둠=S.config.설정.참여단위==='모둠';
+  var data={};
+
+  function sums(){
+    var by={},총상한=S.table.총상한,배율=S.config.설정.배율||0;
+    S.config.학생.forEach(function(s){
+      var d=data[s.번호];if(!d||d.결석)return;
+      var km=0;
+      acts.forEach(function(a){
+        var q=Number(d.활동[a.활동명])||0;if(q<=0)return;
+        km+=a.단위당km*(Math.min(q,a.상한)/a.단위크기);
+      });
+      var u=모둠?(String(s.모둠||'').trim()||'1모둠'):'우리 반';
+      by[u]=(by[u]||0)+Math.min(km,총상한);
+    });
+    var out=[];
+    Object.keys(by).sort().forEach(function(u){out.push(u+' +'+fx(by[u]*배율)+'km')});
+    return out.join('  ·  ')||'아직 입력 전';
+  }
+  function upd(){document.getElementById('sum').textContent=sums()}
+
+  function draw(){
+    var head=acts.map(function(a){
+      return '<th class="n" style="white-space:nowrap;padding:10px 12px">'+esc(a.활동명)+
+        '<div style="font-weight:600;color:var(--ink2);font-size:11px">'+esc(a.단위)+'</div></th>';
+    }).join('');
+    var body=S.config.학생.map(function(s){
+      var d=data[s.번호]||(data[s.번호]={활동:{},결석:false});
+      var 허용=String(s.활동목록||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
+      var 추천=String(s.추천활동||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
+      var cells=acts.map(function(a){
+        var on=(!허용.length||허용.indexOf(a.활동명)>=0)&&!d.결석;
+        var v=d.활동[a.활동명];
+        return '<td><input type="number" min="0" step="1" data-no="'+s.번호+'" data-act="'+esc(a.활동명)+
+          '" value="'+(v==null?'':v)+'"'+(on?'':' disabled')+'></td>';
+      }).join('');
+      return '<tr'+(d.결석?' class="absent"':'')+'><td class="pad num">'+s.번호+'</td>'+
+        '<td class="pad"><b>'+esc(s.별명)+'</b>'+(추천.length?'<span class="rec">★</span>':'')+
+        (모둠?'<div style="font-size:11px;color:var(--ink2);font-weight:700">'+esc(s.모둠||'1모둠')+'</div>':'')+'</td>'+
+        cells+'<td style="text-align:center"><input type="checkbox" data-abs="'+s.번호+'"'+
+        (d.결석?' checked':'')+' style="width:auto"></td></tr>';
+    }).join('');
+
+    el.innerHTML='<h1>기록 입력 ✏️</h1>'+
+      '<p class="sub">숫자만 치고 Tab이나 Enter로 넘어가세요. 마우스 없이 끝까지 갈 수 있어요.</p>'+
+      '<div class="row" style="margin-bottom:14px"><input type="date" id="d" value="'+date+'" style="width:180px">'+
+      '<div style="flex:1"></div><span id="sum" class="pill" style="background:var(--mint);border-color:#9FDCC2"></span>'+
+      '<button class="btn go" id="sv">저장</button></div>'+
+      '<div class="gridwrap"><table><thead><tr><th class="n" style="width:54px">번호</th>'+
+      '<th style="min-width:104px">별명</th>'+head+'<th style="width:56px">결석</th></tr></thead>'+
+      '<tbody>'+body+'</tbody></table></div>'+
+      '<div class="row" style="margin-top:14px"><span style="color:var(--ink2);font-size:13px;font-weight:700">'+
+      '<span class="rec">★</span> 는 그 학생에게 추천된 활동이 있다는 뜻이에요.</span>'+
+      '<div style="flex:1"></div><a class="btn ghost" href="#/teacher">돌아가기</a></div>';
+    upd();
+
+    el.querySelectorAll('input[data-act]').forEach(function(inp){
+      inp.oninput=function(){
+        var no=Number(inp.dataset.no),act=inp.dataset.act;
+        var q=inp.value===''?null:Number(inp.value);
+        if(q==null)delete data[no].활동[act];else data[no].활동[act]=q;
+        var a=acts.filter(function(x){return x.활동명===act})[0];
+        var over=!!(a&&q>a.상한);
+        inp.classList.toggle('over',over);
+        if(over)inp.title=S.table.학년군+'학년 '+act+'은 하루 '+a.상한.toLocaleString()+'까지만 계산돼요';
+        upd();
+      };
+      inp.onkeydown=function(e){
+        if(e.key!=='Enter')return;e.preventDefault();
+        var tr=inp.closest('tr').nextElementSibling;if(!tr)return;
+        var n=tr.querySelector('input[data-act="'+inp.dataset.act.replace(/"/g,'')+'"]');
+        if(n&&!n.disabled)n.focus();
+      };
+    });
+    el.querySelectorAll('input[data-abs]').forEach(function(cb){
+      cb.onchange=function(){
+        var no=Number(cb.dataset.abs);data[no].결석=cb.checked;
+        if(cb.checked)data[no].활동={};draw();
+      };
+    });
+    document.getElementById('d').onchange=function(e){date=e.target.value;load()};
+    document.getElementById('sv').onclick=save;
+  }
+
+  function load(){
+    call('records',{date:date}).then(function(r){
+      data={};
+      S.config.학생.forEach(function(s){
+        var g=r.기록[s.번호];
+        data[s.번호]={활동:g?g.활동:{},결석:g?g.결석:false};
+      });
+      draw();
+    }).catch(function(e){toast(e.message);draw()});
+  }
+
+  function save(){
+    var p={date:date,rows:S.config.학생.map(function(s){
+      return {번호:s.번호,활동:data[s.번호].활동,결석:data[s.번호].결석}})};
+    var b=document.getElementById('sv');b.disabled=true;b.textContent='저장 중…';
+    call('records.save',p).then(function(d){
+      b.disabled=false;b.textContent='저장';
+      var parts=[];
+      Object.keys(d.진행||{}).sort().forEach(function(u){parts.push(u+' '+fx(d.진행[u])+'km')});
+      var msg='저장했어요! '+parts.join(', ');
+      if(d.경고&&d.경고.length)msg+=' (상한을 넘긴 '+d.경고.length+'건은 상한까지만 계산했어요)';
+      toast(msg);refresh();
+    }).catch(function(e){
+      b.disabled=false;b.textContent='저장';
+      queuePush(p);toast('지금은 저장하지 못했어요. 연결되면 자동으로 다시 보냅니다.');
+    });
+  }
+  load();
+}
+</script>
+<script>
+/* ── 이벤트 ── */
+function tEvents(el){
+  el.innerHTML='<p class="empty">불러오는 중…</p>';
+  call('events',{}).then(draw).catch(function(e){problem(el,e,function(){tEvents(el)})});
+
+  function draw(d){
+    var m=d.지표,ready=[],active=[],locked=[];
+    d.이벤트.forEach(function(e){
+      if(e.상태==='active')active.push(e);
+      else if(e.상태==='ready')ready.push(e);
+      else if(e.상태==='locked')locked.push(e);
+    });
+    var CITY={EVT_TURTLE:'여수',EVT_BLOSSOM:'창원',EVT_STAR:'경주',EVT_HANJI:'원주'};
+
+    el.innerHTML='<h1>이벤트 ✨</h1>'+
+      '<p class="sub">켠 이벤트는 <b>다음 등교일부터</b> 시작해요. 이미 넣은 기록은 바뀌지 않아요.</p>'+
+      '<div class="row" style="margin-bottom:18px">'+
+        '<span class="pill">최근 3일 기록률 '+Math.round(m.기록률*100)+'%</span>'+
+        '<span class="pill">5일 넘게 안 쓴 학생 '+m.장기미기록+'명</span>'+
+        '<span class="pill">진도 '+Math.round(m.진도격차*100)+'%</span>'+
+        '<div style="flex:1"></div><button class="btn" id="dr">🤖 AI 초안 받기</button></div>'+
+      '<div id="db"></div>'+
+      (active.length?'<h2>지금 켜져 있어요</h2>'+active.map(function(e){
+        return '<div class="card" style="border-color:var(--sun);box-shadow:0 4px 0 #E0A81F"><div class="row">'+
+          '<div style="flex:1"><b style="font-size:18px">'+esc(e.제목)+'</b>'+
+          '<div style="color:var(--ink2);font-size:14px;font-weight:600;margin-top:4px">'+esc(e.문구)+'</div>'+
+          '<div class="row" style="margin-top:8px"><span class="pill">'+fx(e.배율,1)+'배</span>'+
+          '<span class="pill">'+esc(e.시작일)+' ~ '+esc(e.종료일)+'</span></div></div>'+
+          '<button class="btn danger" data-c="'+e.ID+'">끄기</button></div></div>';
+      }).join(''):'')+
+      '<h2>켤 수 있는 이벤트</h2>'+
+      (ready.length?ready.map(function(e,i){
+        return '<div class="card"><div class="row"><div style="flex:1">'+
+          '<b style="font-size:17px">'+esc(e.제목)+'</b>'+
+          '<div style="color:var(--ink2);font-size:14px;font-weight:600;margin-top:4px">'+esc(e.문구)+'</div>'+
+          '<div class="row" style="margin-top:8px"><span class="pill">'+fx(e.배율,1)+'배</span>'+
+          '<span class="pill">'+esc(e.대상활동||'전체 활동')+'</span></div></div>'+
+          '<button class="btn go" data-f="'+i+'">켜기</button></div></div>';
+      }).join(''):'<p class="empty">아직 없어요. 도시에 도착하면 그 지역 이벤트가 열려요!</p>')+
+      (locked.length?'<h2>아직 잠긴 이벤트</h2><div class="row">'+locked.map(function(e){
+        return '<span class="pill" style="opacity:.6">🔒 '+esc(CITY[e.ID]||'')+' 도착하면 열려요</span>';
+      }).join('')+'</div>':'')+
+      '<div class="row" style="margin-top:22px"><a class="btn ghost" href="#/teacher">돌아가기</a></div>';
+
+    el.querySelectorAll('[data-c]').forEach(function(b){
+      b.onclick=function(){call('event.cancel',{ID:b.dataset.c}).then(function(){
+        toast('이벤트를 껐어요.');tEvents(el);refresh()}).catch(function(e){toast(e.message)})};
+    });
+    el.querySelectorAll('[data-f]').forEach(function(b){
+      b.onclick=function(){fire(ready[Number(b.dataset.f)])};
+    });
+    document.getElementById('dr').onclick=function(){
+      var b=this;b.disabled=true;b.textContent='생각 중…';
+      call('event.draft',{}).then(function(r){
+        b.disabled=false;b.textContent='🤖 AI 초안 받기';
+        if(!r.초안)return document.getElementById('db').innerHTML='<div class="note">'+esc(r.사유)+'</div>';
+        drawDraft(r.초안,r);
+      }).catch(function(e){b.disabled=false;b.textContent='🤖 AI 초안 받기';toast(e.message)});
+    };
+  }
+
+  function drawDraft(dr,meta){
+    document.getElementById('db').innerHTML=
+      '<div class="card" style="border-color:var(--grass);box-shadow:0 4px 0 #43A473">'+
+      '<div class="row" style="margin-bottom:12px"><span class="pill" style="background:var(--mint)">'+
+      esc(dr.종류)+' 이벤트 초안</span>'+
+      '<span class="pill">'+((meta&&meta.AI)?'🤖 AI가 씀':'📋 기본 문구'+
+        ((meta&&!meta.AI가능)?' (AI 꺼짐)':''))+'</span>'+
+      '<span style="color:var(--ink2);font-size:13px;font-weight:700">'+esc(dr.제안이유||'')+'</span></div>'+
+      '<div class="field"><label>제목</label><input type="text" id="dt" value="'+esc(dr.제목)+'"></div>'+
+      '<div class="field"><label>문구</label><textarea id="dm" rows="2">'+esc(dr.문구)+'</textarea></div>'+
+      '<div class="row"><div class="field" style="flex:1"><label>배율 (최대 2.0)</label>'+
+      '<input type="number" id="dm2" step="0.1" min="1" max="2" value="'+fx(dr.배율,1)+'"></div>'+
+      '<div class="field" style="flex:1"><label>기간 (최대 7일)</label>'+
+      '<input type="number" id="dd" min="1" max="7" value="'+dr.기간일수+'"></div></div>'+
+      '<div class="row end"><button class="btn ghost" id="no">안 쓸래요</button>'+
+      '<button class="btn go" id="yes">켜고 공지하기</button></div></div>';
+    document.getElementById('no').onclick=function(){document.getElementById('db').innerHTML=''};
+    document.getElementById('yes').onclick=function(){
+      call('event.approve',{ID:dr.ID,종류:dr.종류,제목:document.getElementById('dt').value,
+        문구:document.getElementById('dm').value,대상활동:(dr.대상활동||[]).join(','),
+        배율:Number(document.getElementById('dm2').value),
+        기간일수:Number(document.getElementById('dd').value),초안:dr
+      }).then(function(r){
+        if(r.실패)return toast(r.실패);
+        toast(r.시작일+'부터 시작해요. 아이들에게 미리 알려 주세요!');
+        tEvents(el);refresh();
+      }).catch(function(e){toast(e.message)});
+    };
+  }
+
+  function fire(e){
+    document.getElementById('sheet').innerHTML=
+      '<div class="city" style="font-size:24px">'+esc(e.제목)+'</div>'+
+      '<div class="desc" style="margin-top:14px">'+esc(e.문구)+'</div>'+
+      '<div class="row" style="margin-top:18px">'+
+      '<div class="field" style="flex:1"><label>배율</label>'+
+      '<input type="number" id="fm" step="0.1" min="1" max="2" value="'+fx(e.배율,1)+'"></div>'+
+      '<div class="field" style="flex:1"><label>며칠 동안</label>'+
+      '<input type="number" id="fd" min="1" max="7" value="3"></div></div>'+
+      '<div class="note">내일부터 시작해요. 오늘까지 넣은 기록은 그대로예요.</div>'+
+      '<div class="row end"><button class="btn ghost" id="x">닫기</button>'+
+      '<button class="btn go" id="ok">켜기</button></div>';
+    document.getElementById('modal').classList.add('on');
+    document.getElementById('x').onclick=function(){document.getElementById('modal').classList.remove('on')};
+    document.getElementById('ok').onclick=function(){
+      call('event.approve',{ID:e.ID,종류:'해금',제목:e.제목,문구:e.문구,대상활동:e.대상활동,
+        배율:Number(document.getElementById('fm').value),
+        기간일수:Number(document.getElementById('fd').value)})
+      .then(function(r){
+        document.getElementById('modal').classList.remove('on');
+        if(r.실패)return toast(r.실패);
+        toast(r.시작일+'부터 시작해요!');tEvents(el);refresh();
+      }).catch(function(er){toast(er.message)});
+    };
+  }
+}
+
+/* ── PAPS ── */
+function tPaps(el){
+  var rows=S.config.학생.map(function(s){
+    return {번호:s.번호,별명:s.별명,심폐:'',유연성:'',근력:'',순발력:'',중점관리:s.중점관리}});
+  var F=['심폐','유연성','근력','순발력'];
+  el.innerHTML='<h1>PAPS 결과 입력 🏃</h1>'+
+    '<p class="sub">요인별 등급(1~5)만 넣으면 추천 활동으로 바꿔 드려요.</p>'+
+    '<div class="note"><b>등급은 저장하지 않아요.</b> 추천 활동으로 바뀌면 바로 사라집니다. '+
+    '화면을 나갔다 오면 표는 비어 있어요. 체지방(BMI) 칸은 아예 없습니다. '+
+    '측정하지 않은 학생은 비워 두면 지금 프로필이 그대로 남아요.</div>'+
+    '<div class="gridwrap"><table><thead><tr><th class="n" style="width:54px">번호</th><th>별명</th>'+
+    F.map(function(f){return '<th class="n" style="width:92px">'+f+'</th>'}).join('')+
+    '<th style="width:88px">중점관리</th></tr></thead><tbody>'+
+    rows.map(function(r,i){
+      return '<tr><td class="pad num">'+r.번호+'</td><td class="pad"><b>'+esc(r.별명)+'</b></td>'+
+        F.map(function(f){return '<td><input type="number" min="1" max="5" data-i="'+i+'" data-f="'+f+'"></td>'}).join('')+
+        '<td style="text-align:center"><input type="checkbox" data-i="'+i+'" data-f="중점관리"'+
+        (r.중점관리?' checked':'')+' style="width:auto"></td></tr>';
+    }).join('')+'</tbody></table></div>'+
+    '<div class="row" style="margin-top:14px"><div style="flex:1"></div>'+
+    '<a class="btn ghost" href="#/teacher">돌아가기</a>'+
+    '<button class="btn go" id="run">추천 활동으로 바꾸기</button></div><div id="out"></div>';
+
+  el.querySelectorAll('input[data-f]').forEach(function(inp){
+    inp.oninput=function(){
+      var i=Number(inp.dataset.i);
+      rows[i][inp.dataset.f]=inp.type==='checkbox'?inp.checked:Number(inp.value);
+    };
+  });
+  document.getElementById('run').onclick=function(){
+    call('paps.map',{rows:rows}).then(function(d){
+      if(!d.처리)return toast('입력된 등급이 없어요.');
+      var LB={'심폐지구력':'오래 달리는 힘','유연성':'몸을 부드럽게 하는 힘',
+        '근력':'버티는 힘','순발력':'쌩 하고 튀어 나가는 힘'};
+      document.getElementById('out').innerHTML='<h2>바뀐 추천 활동</h2>'+
+        '<div class="gridwrap"><table><thead><tr><th>번호</th><th>키우면 좋은 것</th><th>추천 활동</th></tr></thead><tbody>'+
+        d.결과.map(function(r){
+          return '<tr><td class="num">'+r.번호+'</td><td>'+r.약한.map(function(f){return LB[f]||f}).join(', ')+'</td>'+
+            '<td>'+r.추천.map(function(a){return '<span class="pill">'+esc(a)+'</span>'}).join(' ')+'</td></tr>';
+        }).join('')+'</tbody></table></div>'+
+        '<div class="note" style="margin-top:14px">등급은 저장하지 않았어요. 남은 건 위 추천 활동뿐입니다.</div>';
+      S.config=null;call('config',{}).then(function(c){S.config=c});
+      el.querySelectorAll('input[type=number][data-f]').forEach(function(x){x.value=''});
+      toast(d.처리+'명의 추천 활동을 정했어요. 등급은 저장하지 않았습니다.');
+    }).catch(function(e){toast(e.message)});
+  };
+}
+
+/* ── AI 도우미 ── */
+function tAi(el){
+  el.innerHTML='<p class="empty">불러오는 중…</p>';
+  call('ai.status',{}).then(draw).catch(function(e){problem(el,e,function(){tAi(el)})});
+
+  function draw(st){
+    var now=st.제공자목록.filter(function(p){return p.id===st.제공자})[0]||st.제공자목록[0];
+
+    el.innerHTML='<h1>AI 도우미 🤖</h1>'+
+      '<p class="sub">이벤트 문구와 체력 카드를 AI가 써 줍니다. 키가 없어도 앱은 그대로 돌아가요.</p>'+
+
+      '<div class="card">'+
+        '<div class="field"><label>어떤 AI를 쓸까요?</label><div class="choice" id="ai_prov">'+
+          st.제공자목록.map(function(p){
+            return '<button data-p="'+p.id+'"'+(p.id===st.제공자?' class="on"':'')+'>'+
+              (p.id==='gemini'?'🔷 ':'🟠 ')+esc(p.이름)+
+              (p.키설정됨?' <span style="font-size:14px;opacity:.75">키 있음</span>':'')+'</button>';
+          }).join('')+'</div></div>'+
+
+        '<div class="row" style="margin-bottom:14px">'+
+          (st.키설정됨
+            ? '<span class="pill" style="background:var(--mint);border-color:#9FDCC2">✅ '+
+              esc(now.이름)+' 키 '+esc(st.끝자리)+'</span>'
+            : '<span class="pill" style="background:var(--peach);border-color:#FFD2AF">'+
+              esc(now.이름)+' 키가 아직 없어요</span>')+
+          (st.활성?'<span class="pill" style="background:var(--mint);border-color:#9FDCC2">AI 켜짐</span>'
+                  :'<span class="pill">AI 꺼짐</span>')+
+          '<span class="pill">모델 '+esc(st.모델)+'</span>'+
+          (st.최근성공?'<span class="pill">마지막 성공 '+esc(st.최근성공)+'</span>':'')+
+        '</div>'+
+        (st.최근오류?'<div class="note" style="background:#FFF0EC;border-color:#FFC9BE">'+
+          '마지막 오류: '+esc(st.최근오류)+'</div>':'')+
+
+        '<div class="field"><label>'+esc(now.이름)+' API 키</label>'+
+          '<input type="password" id="ai_k" placeholder="'+
+          (st.키설정됨?'다시 넣으면 새 키로 바뀝니다':esc(now.예시키))+'" autocomplete="off"></div>'+
+        '<div class="field"><label>모델 이름 (비우면 '+esc(now.기본모델)+')</label>'+
+          '<input type="text" id="ai_m" value="'+esc(st.모델직접)+'" placeholder="'+
+          esc(now.기본모델)+'" autocomplete="off"></div>'+
+        '<div class="row">'+
+          '<button class="btn go" id="ai_save">키 저장하고 켜기</button>'+
+          (st.키설정됨?'<button class="btn ghost" id="ai_test">연결 확인</button>':'')+
+          (st.키설정됨?'<button class="btn ghost" id="ai_toggle">'+(st.활성?'AI 끄기':'AI 켜기')+'</button>':'')+
+          '<div style="flex:1"></div>'+
+          (st.키설정됨?'<button class="btn danger" id="ai_del">이 키 지우기</button>':'')+
+        '</div>'+
+        '<div id="ai_out"></div>'+
+        '<div style="color:var(--ink2);font-weight:700;font-size:15px;margin-top:14px">'+
+        '키 발급: '+esc(now.발급처)+'</div>'+
+      '</div>'+
+
+      '<div class="note"><b>키는 화면에도, 코드에도, 시트에도 남지 않습니다.</b> '+
+      '앱스스크립트 서버 쪽 저장소에만 들어가고, 앱은 뒷 네 자리만 보여 줍니다. '+
+      '학생 화면으로는 아예 내려가지 않아요. 제미나이 키도 주소가 아니라 헤더에 실어 보냅니다.<br><br>'+
+      '두 곳의 키를 각각 넣어 두고 <b>고를 수만 있습니다.</b> 한쪽이 안 될 때 다른 쪽으로 바꾸면 돼요.<br><br>'+
+      '키가 없거나 꺼져 있어도 이벤트와 체력 카드는 <b>미리 준비된 문구</b>로 그대로 만들어집니다. '+
+      'AI는 문장을 더 다양하게 해 줄 뿐이고, 판단 기준(언제 이벤트를 열지, 어떤 활동을 추천할지)은 '+
+      'AI가 아니라 규칙이 정합니다.</div>'+
+
+      '<h2>AI가 하는 일</h2>'+
+      '<div class="units">'+
+      '<div class="unit"><div class="top"><span class="nm">✨ 이벤트 문구</span></div>'+
+      '<div class="where">기록률과 진도를 보고 어떤 이벤트를 열지 제안합니다. '+
+      '배율 2배·기간 7일 제한과 학생 지목 금지는 AI와 상관없이 코드가 막습니다.</div></div>'+
+      '<div class="unit"><div class="top"><span class="nm">🎫 체력 카드</span></div>'+
+      '<div class="where">추천 활동을 아이가 읽을 문장으로 바꿔 줍니다. '+
+      '체중·등급·순위 같은 말이 하나라도 들어가면 버리고 기본 문구를 씁니다.</div></div>'+
+      '</div>'+
+      '<div class="row" style="margin-top:22px"><a class="btn ghost" href="#/teacher">돌아가기</a></div>';
+
+    function out(html,bad){
+      document.getElementById('ai_out').innerHTML=
+        '<div class="note" style="margin-top:14px;'+
+        (bad?'background:#FFF0EC;border-color:#FFC9BE':'background:var(--mint);border-color:#9FDCC2')+
+        '">'+html+'</div>';
+    }
+    function model(){return document.getElementById('ai_m').value}
+
+    el.querySelectorAll('#ai_prov button').forEach(function(b){
+      b.onclick=function(){
+        if(b.dataset.p===st.제공자)return;
+        call('ai.provider',{제공자:b.dataset.p,모델:''}).then(function(r){
+          toast(r.제공자목록.filter(function(x){return x.id===r.제공자})[0].이름+'로 바꿨어요.'+
+            (r.키설정됨?'':' 키를 넣어 주세요.'));
+          S.config=null;draw(r);
+        }).catch(function(e){toast(e.message)});
+      };
+    });
+    document.getElementById('ai_save').onclick=function(){
+      var k=document.getElementById('ai_k').value;
+      if(!k)return toast('키를 넣어 주세요.');
+      var b=this;b.disabled=true;b.textContent='저장 중…';
+      call('ai.setKey',{제공자:st.제공자,key:k,모델:model(),활성:true}).then(function(r){
+        b.disabled=false;b.textContent='키 저장하고 켜기';
+        if(r.실패)return out(esc(r.실패),true);
+        toast('키를 저장했어요. 연결 확인을 눌러 보세요.');
+        S.config=null;draw(r);
+      }).catch(function(e){b.disabled=false;b.textContent='키 저장하고 켜기';toast(e.message)});
+    };
+    var t=document.getElementById('ai_test');
+    if(t)t.onclick=function(){
+      t.disabled=true;t.textContent='확인 중…';
+      call('ai.provider',{제공자:st.제공자,모델:model()}).then(function(){
+        return call('ai.test',{});
+      }).then(function(r){
+        t.disabled=false;t.textContent='연결 확인';
+        if(r.실패)return out('연결하지 못했어요.<br>'+esc(r.실패),true);
+        out('<b>'+esc(r.제공자)+'</b>('+esc(r.모델)+')에 잘 연결됐어요! '+
+          'AI가 이렇게 답했습니다 — <b>'+esc(r.응답)+'</b>');
+      }).catch(function(e){t.disabled=false;t.textContent='연결 확인';toast(e.message)});
+    };
+    var g=document.getElementById('ai_toggle');
+    if(g)g.onclick=function(){
+      call('ai.on',{활성:!st.활성}).then(function(r){
+        if(r.실패)return toast(r.실패);
+        toast(r.활성?'AI를 켰어요.':'AI를 껐어요. 기본 문구로 돕니다.');
+        S.config=null;draw(r);
+      }).catch(function(e){toast(e.message)});
+    };
+    var d=document.getElementById('ai_del');
+    if(d)d.onclick=function(){
+      call('ai.setKey',{제공자:st.제공자,삭제:true}).then(function(r){
+        toast('키를 지웠어요.');S.config=null;draw(r);
+      }).catch(function(e){toast(e.message)});
+    };
+  }
+}
+
+/* ── 모둠 다시 시작 ── */
+function tReset(el){
+  var st=S.state||{단위목록:[]};
+  var 모둠=st.참여단위==='모둠';
+  el.innerHTML='<h1>모둠 다시 시작 🔄</h1>'+
+    '<p class="sub">한 모둠만 새 도시에서 다시 출발시킵니다.</p>'+
+    '<div class="note"><b>지금까지 걸어 둔 거리는 그대로 남습니다.</b> '+
+    '새 출발 도시가 무작위로 정해지고, 탐방 목록만 비워집니다. '+
+    '아이들이 열심히 쌓은 거리를 잃지 않게 하려고요.<br><br>'+
+    '운동 기록까지 지우려면 아래 칸을 켜세요. <b>되돌릴 수 없습니다.</b></div>'+
+    '<div class="row" style="margin-bottom:18px">'+
+      '<span class="pill" id="wipe" style="cursor:pointer">☐ 운동 기록까지 모두 지우기</span></div>'+
+    '<div class="units">'+st.단위목록.map(function(u){
+      return '<div class="unit" style="color:'+u.색+'"><div class="top">'+
+        '<span class="dot" style="background:'+u.색+'"></span>'+
+        '<span class="nm" style="color:var(--ink)">'+esc(u.이름)+'</span>'+
+        '<span class="km num" style="color:'+u.색+'">'+u.아이템수+
+          '<span style="font-size:15px">곳</span></span></div>'+
+        '<div class="where">'+esc(u.현재도시||'출발 전')+' · '+fx(u.진행거리)+'km · '+
+        (u.인원?u.인원+'명':'<b style="color:var(--coral)">학생 없음</b>')+'</div>'+
+        '<div class="row" style="margin-top:10px">'+
+        '<button class="btn danger" data-r="'+esc(u.이름)+'">다시 시작</button>'+
+        (u.인원?'':'<a class="mini" href="#/teacher/students">학생 배정하기</a>')+
+        '</div></div>';
+    }).join('')+'</div>'+
+    (모둠?'':'<div class="note" style="margin-top:16px">지금은 반 전체가 하나로 다니고 있어요. '+
+      '모둠별로 나누려면 세팅 마법사에서 바꿔 주세요.</div>')+
+    '<div class="row" style="margin-top:22px"><a class="btn ghost" href="#/teacher">돌아가기</a></div>';
+
+  var wipe=false;
+  document.getElementById('wipe').onclick=function(){
+    wipe=!wipe;this.textContent=(wipe?'☑':'☐')+' 운동 기록까지 모두 지우기';
+    this.style.background=wipe?'var(--coral)':'var(--sky)';
+    this.style.color=wipe?'#fff':'var(--ink)';
+  };
+  el.querySelectorAll('[data-r]').forEach(function(b){
+    b.onclick=function(){
+      var name=b.dataset.r;
+      document.getElementById('sheet').innerHTML=
+        '<div class="city" style="font-size:26px">'+esc(name)+josa(name,'을')+
+          ' 다시 시작할까요?</div>'+
+        '<div class="desc" style="margin-top:16px">'+
+        (wipe?'운동 기록까지 <b>모두 지웁니다.</b> 0km부터 다시 시작해요.'
+             :'걸어 둔 거리는 남고, 새 도시에서 다시 출발합니다.')+'</div>'+
+        '<div class="row end" style="margin-top:20px">'+
+        '<button class="btn ghost" id="rx">아니요</button>'+
+        '<button class="btn danger" id="ro">네, 다시 시작</button></div>';
+      document.getElementById('modal').classList.add('on');
+      document.getElementById('rx').onclick=function(){
+        document.getElementById('modal').classList.remove('on')};
+      document.getElementById('ro').onclick=function(){
+        call('path.reset',{단위:name,기록도삭제:wipe}).then(function(r){
+          document.getElementById('modal').classList.remove('on');
+          if(r.실패)return toast(r.실패);
+          toast(name+josa(name,'이')+' '+esc(r.출발도시)+'에서 다시 출발합니다!'+
+            (r.다음도시?' 다음은 '+esc(r.다음도시)+'.':''));
+          refresh().then(function(){tReset(el)});
+        }).catch(function(e){toast(e.message)});
+      };
+    };
+  });
+}
+
+/* ── 명단·운동 목록 방식 ── */
+function tSource(el){
+  var 탭='학생';
+  function draw(){
+    var c=S.config.설정;
+    el.innerHTML='<h1>어디서 가져올까요? 📄</h1>'+
+      '<p class="sub">학생 명단과 운동 목록을 앱에서 직접 고칠지, 구글 시트에서 가져올지 정합니다.</p>'+
+      '<div class="tabs">'+
+        '<button data-tb="학생"'+(탭==='학생'?' class="on"':'')+'>🧒 학생 명단</button>'+
+        '<button data-tb="운동"'+(탭==='운동'?' class="on"':'')+'>🏃 운동 목록</button></div>'+
+      '<div id="src_body"></div>'+
+      '<div class="row" style="margin-top:22px"><a class="btn ghost" href="#/teacher">돌아가기</a></div>';
+    el.querySelectorAll('[data-tb]').forEach(function(b){
+      b.onclick=function(){탭=b.dataset.tb;draw()}});
+    (탭==='학생'?drawStudents:drawActs)(document.getElementById('src_body'),c);
+  }
+
+  function panel(o){
+    // o: {소스, url, tab, 동기 , 라벨, 필수, 도움말, onMode, onPull, 직접설명, 직접링크}
+    return '<div class="choice" style="margin-bottom:18px">'+
+        '<button data-m="직접"'+(o.소스==='직접'?' class="on"':'')+'>✏️ 앱에서 직접 고치기</button>'+
+        '<button data-m="시트"'+(o.소스==='시트'?' class="on"':'')+'>☁️ 구글 시트에서 가져오기</button>'+
+      '</div>'+
+      (o.소스==='직접'
+        ? '<div class="card"><h2 style="margin-top:0">앱에서 직접 고치기</h2>'+
+          '<p style="font-weight:600">'+o.직접설명+'</p>'+
+          '<div class="row" style="margin-top:14px">'+o.직접링크+'</div></div>'
+        : '<div class="card"><h2 style="margin-top:0">구글 시트에서 가져오기</h2>'+
+          '<div class="note">'+o.도움말+'</div>'+
+          '<div class="field"><label>구글 시트 주소</label>'+
+            '<input type="text" id="p_url" value="'+esc(o.url)+
+            '" placeholder="https://docs.google.com/spreadsheets/d/..."></div>'+
+          '<div class="field"><label>탭 이름 (비우면 첫 번째 탭)</label>'+
+            '<input type="text" id="p_tab" value="'+esc(o.tab)+'" placeholder="'+o.탭예시+'"></div>'+
+          (o.동기?'<div class="row"><span class="pill">마지막으로 가져온 날 '+esc(o.동기)+'</span></div>':'')+
+          '<div class="row" style="margin-top:14px">'+
+          '<button class="btn" id="p_pull">지금 가져오기</button>'+
+          '<span style="color:var(--ink2);font-weight:700;font-size:16px">'+
+          '매일 오후 4시에도 자동으로 가져옵니다.</span></div>'+
+          '<div id="p_out"></div></div>');
+  }
+
+  function wire(box,o){
+    var url=o.url, tab=o.tab;
+    box.querySelectorAll('[data-m]').forEach(function(b){
+      b.onclick=function(){
+        call(o.action,o.pack(b.dataset.m,url,tab,false)).then(function(){
+          S.config=null;call('config',{}).then(function(cc){S.config=cc;draw()});refresh();
+        }).catch(function(e){toast(e.message)});
+      };
+    });
+    var u=box.querySelector('#p_url'), t=box.querySelector('#p_tab');
+    if(u)u.oninput=function(){url=u.value};
+    if(t)t.oninput=function(){tab=t.value};
+    var pull=box.querySelector('#p_pull');
+    if(pull)pull.onclick=function(){
+      pull.disabled=true;pull.textContent='가져오는 중…';
+      call(o.action,o.pack('시트',url,tab,true)).then(function(r){
+        pull.disabled=false;pull.textContent='지금 가져오기';
+        var out=box.querySelector('#p_out');
+        if(r.실패){out.innerHTML='<div class="note" style="background:#FFF0EC;border-color:#FFC9BE;'+
+          'margin-top:14px">'+esc(r.실패)+'</div>';return}
+        out.innerHTML='<div class="note" style="background:var(--mint);border-color:#9FDCC2;margin-top:14px">'+
+          o.성공(r)+'</div>';
+        toast(o.토스트(r));
+        S.config=null;call('config',{}).then(function(cc){S.config=cc});refresh();
+      }).catch(function(e){pull.disabled=false;pull.textContent='지금 가져오기';toast(e.message)});
+    };
+  }
+
+  function drawStudents(box,c){
+    var o={
+      소스:c.학생소스||'직접', url:c.학생시트URL||'', tab:c.학생시트탭||'', 동기:c.학생동기화||'',
+      탭예시:'명단',
+      직접설명:'학생 이름과 모둠을 앱에서 바로 고칩니다. 다른 준비가 필요 없어요.',
+      직접링크:'<a class="btn" href="#/teacher/students">학생 명단 열기</a>',
+      도움말:'시트 <b>첫 줄을 머리글</b>로 만들고 <b>번호</b>와 <b>별명</b> 두 열을 꼭 넣어 주세요.<br>'+
+        '<b>모둠 · 활동목록 · 개별상한 · 중점관리</b>는 있으면 쓰고 없으면 지금 값을 그대로 둡니다.<br><br>'+
+        '<b>번호로 맞춰서</b> 가져옵니다. 이름이나 모둠만 바뀌고, 앱이 만든 추천 활동과 체력 카드는 그대로 남아요.<br><br>'+
+        '별명 대신 <b>이름</b> 열을 써도 되지만, 그 값이 교실 TV에 그대로 뜹니다. 실명이 걱정되면 별명을 쓰세요.<br><br>'+
+        '그 시트를 <b>이 앱을 만든 구글 계정에게 보기 권한으로 공유</b>해야 열립니다.',
+      action:'students.source',
+      pack:function(m,u,t,go){return {학생소스:m,학생시트URL:u,학생시트탭:t,바로가져오기:go}},
+      성공:function(r){
+        return '<b>'+esc(r.시트)+'</b>의 <b>'+esc(r.탭)+'</b> 탭에서 학생 '+r.건수+'명을 가져왔어요. '+
+          '(새로 '+r.새로+'명 · 그대로 '+r.갱신+'명)'+
+          (r.사라짐&&r.사라짐.length?'<br><br>시트에 없어서 <b>빠진 학생</b>: '+
+            r.사라짐.map(esc).join(', ')+'. 이 학생들의 기록은 남아 있지만 명단에서는 사라졌어요.':'')+
+          (r.실명주의?'<br><br>⚠ "이름" 열을 썼어요. 이 값이 화면에 그대로 보입니다.':'');
+      },
+      토스트:function(r){return '학생 '+r.건수+'명을 가져왔어요!'}
+    };
+    box.innerHTML=panel(o); wire(box,o);
+  }
+
+  function drawActs(box,c){
+    var o={
+      소스:c.활동소스||'직접', url:c.활동시트URL||'', tab:c.활동시트탭||'', 동기:c.마지막동기화||'',
+      탭예시:'활동목록',
+      직접설명:'환산표 화면에서 바로 고칩니다. 다른 준비가 필요 없어요.',
+      직접링크:'<a class="btn" href="#/table">환산표 열기</a>',
+      도움말:'시트 <b>첫 줄을 머리글</b>로 만들고 아래 네 열을 꼭 넣어 주세요.<br>'+
+        '<b>활동명 · 단위 · 단위크기 · 단위당km</b><br>'+
+        'MET, 유형, 상한3_4, 상한5_6, 하루최대는 있으면 쓰고 없으면 지금 값을 그대로 둡니다.<br><br>'+
+        '그 시트를 <b>이 앱을 만든 구글 계정에게 보기 권한으로 공유</b>해야 열립니다.',
+      action:'activity.source',
+      pack:function(m,u,t,go){return {활동소스:m,활동시트URL:u,활동시트탭:t,바로가져오기:go}},
+      성공:function(r){return '<b>'+esc(r.시트)+'</b>의 <b>'+esc(r.탭)+'</b> 탭에서 운동 '+
+        r.건수+'개를 가져왔어요.'},
+      토스트:function(r){return '운동 '+r.건수+'개를 가져왔어요!'}
+    };
+    box.innerHTML=panel(o); wire(box,o);
+  }
+  draw();
+}
+
+/* ── 체력 카드 ── */
+function tCards(el){
+  function draw(){
+    var w=S.config.학생.filter(function(s){return s.체력카드});
+    el.innerHTML='<h1 class="noprint">체력 카드 🎫</h1>'+
+      '<p class="sub noprint">추천 활동이 정해진 학생의 카드를 만들어요.</p>'+
+      '<div class="row noprint" style="margin-bottom:18px"><button class="btn" id="mk">카드 만들기</button>'+
+      (w.length?'<button class="btn ghost" id="pr">🖨 인쇄</button>':'')+
+      '<div style="flex:1"></div><a class="btn ghost" href="#/teacher">돌아가기</a></div>'+
+      (w.length?'<div class="cards">'+w.map(function(s){
+        var c=s.체력카드;
+        return '<div class="pcard"><h3>'+esc(s.별명)+'님의 체력 카드</h3>'+
+          '<div class="v">'+esc(c.잘하는점)+'</div>'+
+          '<div class="k">키우면 좋은 것</div><div class="v">'+esc(c.키우면좋은점)+'</div>'+
+          '<div class="k">오늘의 추천</div><ul>'+
+          (c.추천||[]).map(function(r){return '<li>'+esc(r.활동)+' '+esc(r.분량)+'</li>'}).join('')+
+          '</ul><div class="k">'+esc(c.응원문구||'')+'</div></div>';
+      }).join('')+'</div>':
+      '<p class="empty">아직 카드가 없어요. PAPS를 넣거나 10일이 지나면 만들 수 있어요.</p>');
+    document.getElementById('mk').onclick=function(){
+      var b=this;b.disabled=true;b.textContent='만드는 중…';
+      call('card.make',{}).then(function(d){
+        toast(d.생성+'장을 만들었어요!'+
+          (d.AI?' (AI가 '+d.AI+'장)':(d.AI가능?' AI 응답을 못 받아 기본 문구로 썼어요.':'')));
+        call('config',{}).then(function(c){S.config=c;draw()});
+      }).catch(function(e){b.disabled=false;b.textContent='카드 만들기';toast(e.message)});
+    };
+    var p=document.getElementById('pr');if(p)p.onclick=function(){window.print()};
+  }
+  draw();
+}
+
+/* ═══ 기동 ═══ */
+function refresh(){
+  return Promise.all([call('state',{}),call('cities',{}),call('table',{})])
+    .then(function(r){S.state=r[0];S.cities=r[1];S.table=r[2];netClear();route()})
+    .catch(function(e){netErr(e);route()});
+}
+document.getElementById('modal').onclick=function(e){
+  if(e.target.id==='modal')this.classList.remove('on')};
+refresh();
+setInterval(function(){
+  var h=location.hash;
+  if(h==='#/'||h===''||h==='#/backpack'||h==='#/course'){
+    call('state',{}).then(function(s){
+      var a=JSON.stringify(S.state&&S.state.단위목록);
+      S.state=s;
+      if(a!==JSON.stringify(s.단위목록)||(s.미확인도착&&s.미확인도착.length))route();
+    }).catch(function(){});
+  }
+},60000);
+setTimeout(queueFlush,2500);
+</script>
+</body>
+</html>
